@@ -11,7 +11,7 @@ db.exec(`
         name TEXT,
         email TEXT UNIQUE,
         isDeleted BOOLEAN DEFAULT 0,
-        profile_pic_url TEXT DEFAULT 'https://www.svgrepo.com/show/343494/profile-user-account.svg',
+        profile_pic_url TEXT DEFAULT '',
         password TEXT,
         date_joined TEXT
     )    
