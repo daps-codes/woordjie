@@ -1,6 +1,16 @@
-import express from 'express'
-import db from '../db.js'
+import express from 'express';
+import db from '../db.js';
+import { v2 as cloudinary } from 'cloudinary'
+
 const router = express.Router()
+
+cloudinary.config({
+    cloud_name: process.env.cloudinary_cloud_name,
+    api_key: process.env.cloudinary_api_key,
+    api_secret: process.env.cloudinary_api_secret
+})
+
+
 
 // get user data
 router.get('/', (req, res) => {
@@ -22,14 +32,23 @@ router.get('/', (req, res) => {
 
 
 // update a user profile
-router.put('/:id', (req,res)=>{
+router.put('/', async (req,res)=>{
+    try{
     const { name, email, pp_url } = req.body
-    const { id }= req.params
+    const id = req.userId
 
+    // Upload the image to Cloudinary000
+    const result = await cloudinary.uploader.upload(pp_url);
+
+    // Put the cloudinary url into the database
     const updateUser = db.prepare(`UPDATE users SET name = ?, email = ?, profile_pic_url = ? WHERE id = ?`);
-    updateUser.run(name, email, pp_url, id)
+    updateUser.run(name, email, result.url, id)
 
     res.json({message: "Profile updated."})
+    }catch(error){
+        console.error(error)
+        res.status(500).json({error: 'Error uploading to Cloudinary'})
+    }
 })
 
 //"Delete" a user profile
