@@ -28,17 +28,31 @@ function profile(){
             localStorage.setItem('user', JSON.stringify(result));
 
             // update page with details
-            document.getElementsByClassName('profile-pic')[0].src = result.profile_pic_url 
-            document.getElementById('name').textContent = result.name
-            document.getElementById('email').textContent = result.email
-            document.getElementById('date').textContent = result.date_joined
-            document.getElementById('streak').textContent = `${result.streak}`
+            //document.getElementsByClassName('profile-pic')[0].src = result.profile_pic_url == ''? 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68' : result.profile_pic_url 
+            //document.getElementById('name').textContent = result.name
+            //document.getElementById('email').textContent = result.email
+            //document.getElementById('date').textContent = result.date_joined
+            //document.getElementById('streak').textContent = `${result.streak}`
         }catch(error){
             console.log(error)
         }
+        console.log("FETCH DATA SUCCESSFULLY.")
         }
-        fetchData()
 
+        // check localStorage first before making request
+        if(!localStorage.getItem('user') || localStorage.getItem('profileUpdated') === "true"){
+            fetchData()
+            localStorage.removeItem('profileUpdated')
+        }
+
+        const user = JSON.parse(localStorage.getItem('user'))
+
+        // update page with details
+        document.getElementsByClassName('profile-pic')[0].src = user.profile_pic_url == ''? 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68' : user.profile_pic_url 
+        document.getElementById('name').textContent = user.name
+        document.getElementById('email').textContent = user.email
+        document.getElementById('date').textContent = user.date_joined
+        document.getElementById('streak').textContent = `${user.streak}`
     },[])
 
     const navigate = useNavigate()
