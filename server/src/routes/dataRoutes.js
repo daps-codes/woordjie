@@ -2,31 +2,30 @@ import express from "express"
 import getWord from '../js/word.js'
 import db from "../db.js";
 import cron from 'node-cron'
+import { day, currentStreak } from '../js/streak.js'
 const router = express.Router()
 
 let wordOfTheDay = "";
 
+// Loads today's word, fetching a new one only if there isn't one saved
 async function retrieveWord(){
-    let alreadyExists = false;
-    
-    //Checks that the word fetched is not already in the DB
-    do{
-        wordOfTheDay = await getWord()
-        const checkWord = db.prepare(`SELECT wotd FROM wotd WHERE wotd = ?`);
-        const word = checkWord.get(wordOfTheDay);
+    const saved = db.prepare(`SELECT wotd FROM wotd WHERE day = ?`).get(day());
+    if(saved){
+        wordOfTheDay = saved.wotd;
+        return;
+    }
 
-        // If we get a table entry, toogle boolean flag to true
-        if(word){
-            alreadyExists = true;
-        }else{
-            alreadyExists = false;
-        }
+    // a few attempts, in case of a repeat word or a failed request
+    for(let attempt = 0; attempt < 5; attempt++){
+        const word = await getWord();
+        if(!word || db.prepare(`SELECT wotd FROM wotd WHERE wotd = ?`).get(word)) continue;
 
-    }while(alreadyExists)
-
-    const setWord = db.prepare(`INSERT INTO wotd(wotd, day) VALUES(?,?)`);
-    setWord.run(wordOfTheDay, new Date().toLocaleString().slice(0,10));
-    console.log(`The word of the day is ${wordOfTheDay}`)
+        db.prepare(`INSERT INTO wotd(wotd, day) VALUES(?,?)`).run(word, day());
+        wordOfTheDay = word;
+        return;
+    }
+    wordOfTheDay = "";
+    console.error("Could not get a word of the day");
 }
 
 // Runs every 24 hours at midnight (00:00)
@@ -34,11 +33,7 @@ cron.schedule('0 0 * * *', () => {
     retrieveWord()
 })
 
-// Checks if it's past midnight and there's still no word of the day
-const now = new Date();
-if(now.getHours() > 0 && wordOfTheDay == "" ){
-   retrieveWord();
-}
+retrieveWord();
 
 // Gets the word of the day 
 router.get('/word', (req, res) =>{
@@ -46,55 +41,21 @@ router.get('/word', (req, res) =>{
     console.log("Request handled");
 })
 
-// Gets all the users who are in the database
-router.get('/get-users', (req, res)=>{
-    const getUsers = db.prepare(`SELECT * FROM users`)
-    const users = getUsers.all();
-
-    res.json(users);
-})
-
-// Update a user's streak
+// Update a user's streak (only the first result of each day counts)
 router.put('/update-streak', (req, res) => {
-    const { won } = req.body
+    const won = req.body.won === true || req.body.won === 'true'
+    const row = db.prepare(`SELECT * FROM streaks WHERE user_id = ?`).get(req.userId)
 
-    //if the user won, increase the streak by 1
-    if(won){
-        // Gets the old streak
-        const getStreak = db.prepare(`SELECT streak FROM streaks WHERE user_id = ?`)
-        const streak = getStreak.get(req.userId)
-
-        //Gets date
-        const date = new Date();
-        const today = date.toLocaleString().slice(0,10)
-
-        //  checks if it's the user's first time
-        if(streak.last_correct_day == ''){ // first time
-            // Updates the streak
-            const newStreak = Number(streak.streak) + 1;
-            const updateStreak = db.prepare(`UPDATE streaks SET streak = ?, last_correct_day = ? WHERE user_id = ?`)
-            updateStreak.run(newStreak, today, req.userId)
-        }else{ // if not first time, check if their last correct day was yesterday
-            date.setDate(date.getDate() - 1)
-            date.toLocaleString();
-            const yesterday = date.toLocaleString().slice(0,10);
-            // if the user was correct yesterday
-            if(streak.last_correct_day ==  yesterday){
-                // Updates the streak
-                const newStreak = Number(streak.streak) + 1;
-                const updateStreak = db.prepare(`UPDATE streaks SET streak = ?, last_correct_day = ? WHERE user_id = ?`)
-                updateStreak.run(newStreak, today, req.userId);
-            }else{
-                // restarts the streak
-                const updateStreak = db.prepare(`UPDATE streaks SET streak = ?, last_correct_day = ? WHERE user_id = ?`)
-                updateStreak.run(1, today, req.userId)
-            }
-        }
-    }else{ // if the user loses, rest to 0
-        const updateStreak = db.prepare(`UPDATE streaks SET streak = ? WHERE user_id = ?`)
-        updateStreak.run(0, req.userId)
+    if(row.last_played_day === day()){
+        return res.json({ streak: currentStreak(row) })
     }
 
-    res.json({message: "The streak has been updated"})
+    const streak = won ? currentStreak(row) + 1 : 0
+    const lastCorrect = won ? day() : row.last_correct_day
+
+    db.prepare(`UPDATE streaks SET streak = ?, last_correct_day = ?, last_played_day = ? WHERE user_id = ?`)
+        .run(streak, lastCorrect, day(), req.userId)
+
+    res.json({ streak })
 })
 export default router

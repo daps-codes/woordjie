@@ -1,6 +1,7 @@
 import express from 'express';
 import db from '../db.js';
 import { v2 as cloudinary } from 'cloudinary'
+import { day, currentStreak } from '../js/streak.js'
 
 const router = express.Router()
 
@@ -17,14 +18,19 @@ router.get('/', (req, res) => {
     const getData = db.prepare(`SELECT * FROM users where id = ?`);
     const userID = req.userId;
     const userData = getData.get(userID);
+
+    // e.g. a token from before the in-memory database was reset
+    if(!userData){
+        return res.status(401).json({message: "User not found"})
+    }
     
     // removes password field before sending to front end
     delete userData.password
     
     //adds streak field
-    const getStreak = db.prepare(`SELECT streak FROM streaks WHERE user_id = ?`)
-    const streak = getStreak.get(userID)
-    userData.streak = streak.streak;
+    const row = db.prepare(`SELECT * FROM streaks WHERE user_id = ?`).get(userID)
+    userData.streak = currentStreak(row);
+    userData.playedToday = row.last_played_day === day();
 
     //send profile data
     res.json(userData)
@@ -34,30 +40,24 @@ router.get('/', (req, res) => {
 // update a user profile
 router.put('/', async (req,res)=>{
     try{
-    const { name, email, pp_url } = req.body
-    const id = req.userId
+        const { name, email, pp_url } = req.body
 
-    // Upload the image to Cloudinary000
-    const result = await cloudinary.uploader.upload(pp_url);
+        // Only upload when a new picture was chosen
+        const picture = pp_url ? (await cloudinary.uploader.upload(pp_url)).secure_url : null
 
-    // Put the cloudinary url into the database
-    const updateUser = db.prepare(`UPDATE users SET name = ?, email = ?, profile_pic_url = ? WHERE id = ?`);
-    updateUser.run(name, email, result.url, id)
+        db.prepare(`UPDATE users SET name = ?, email = ?, profile_pic_url = COALESCE(?, profile_pic_url) WHERE id = ?`)
+            .run(name, email, picture, req.userId)
 
-    res.json({message: "Profile updated."})
+        res.json({message: "Profile updated."})
     }catch(error){
         console.error(error)
-        res.status(500).json({error: 'Error uploading to Cloudinary'})
+        res.status(500).json({error: 'Profile update failed'})
     }
 })
 
-//"Delete" a user profile
-router.put('/delete/:id',(req, res)=>{
-    const { id } = req.params
-    const { isDeleted } = req.body
-    const deleteUser = db.prepare(`UPDATE users SET isDeleted = ? WHERE id = ?`)
-    deleteUser.run(isDeleted, id)
-
+//"Delete" the logged-in user's own profile
+router.put('/delete',(req, res)=>{
+    db.prepare(`UPDATE users SET isDeleted = 1 WHERE id = ?`).run(req.userId)
     res.json({message: "Profile deleted."})
 })
 
