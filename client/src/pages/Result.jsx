@@ -7,9 +7,13 @@ function Result(){
 
     const congrats = "Congratulations! You win. The Word of the Day is";
     const lossMsg = "Unfortunately you lost. The Word of the Day is";
-    
+    const user = localStorage.getItem('user')
+
     useEffect(()=>{
         localStorage.setItem('won', won);
+        localStorage.setItem('round', round);
+        localStorage.setItem('wotd', wordOfTheDay);
+
         const resultGrid = document.getElementById('result-grid');
         
         resultGrid.innerHTML = new Array(round).fill('').map((item, index)=>{
@@ -24,7 +28,9 @@ function Result(){
             <div id='result-grid'></div>
             <p> Score: {round}/6</p>
             <p>{won == true ? congrats : lossMsg} {wordOfTheDay}</p>
-            <button className='button'><Link to="/bye">Continue</Link></button>
+            <button className='button'>
+                {user ? <Link to="/">Continue</Link> : <Link to="/bye">Continue</Link>}
+            </button>
         </div>
     )
 }
