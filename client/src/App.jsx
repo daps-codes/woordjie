@@ -1,24 +1,45 @@
 import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { today } from './js/streak.js'
 import './App.css'
 
+const server_url = "http://localhost:3000"
+const default_pic = 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68'
+
 function App(){
-    const user = JSON.parse(localStorage.getItem('user'));
-    let round = localStorage.getItem('round')
+    const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user')));
+
+    // only show a result from today
+    const played = localStorage.getItem('playedDay') === today()
+    const round = Number(localStorage.getItem('round'))
     const wotd = localStorage.getItem('wotd')
+    const rows = played
+        ? Array.from({ length: round }, (_, i) => JSON.parse(localStorage.getItem(`Outcome-${i}`)) ?? [])
+        : []
 
+    // refresh the streak and profile details
     useEffect(()=>{
-        const resultGrid = document.getElementById('result-grid');
+        const token = localStorage.getItem('token')
+        if(!token) return
 
-        if(round){
-            round = Number(round)
-        resultGrid.innerHTML = new Array(round).fill('').map((item, index)=>{
-            return `<div style="display: flex; gap: 4px;">${JSON.parse(localStorage.getItem(`Outcome-${index}`)).map((item)=>{
-                return  `<div style="background-color: ${item}; width: 1rem; height:1rem;"></div>`
-            }).join('')}</div>`}
-            ).join('');
-        }
-    })
+        fetch(`${server_url}/profile`, { headers: { 'Authorization': token } })
+            .then((response) => {
+                if(response.status === 401) logOut()
+                return response.ok ? response.json() : null
+            })
+            .then((result) => {
+                if(!result) return
+                localStorage.setItem('user', JSON.stringify(result))
+                setUser(result)
+            })
+            .catch((error) => console.error(error))
+    }, [])
+
+    function logOut(){
+        localStorage.clear()
+        setUser(null)
+    }
+
     return (
         <div id="homepage" >
 
@@ -35,6 +56,7 @@ function App(){
             <button className="button">
                 <Link to="/begin">Continue</Link>
             </button>
+            <p><Link to="/login">Log In</Link></p>
             </div>}
 
             {user &&
@@ -46,17 +68,29 @@ function App(){
 
                         <div className='right'>
                             <p>{user.name}</p>
-                            <Link to={'/profile'}><img className='profile-picture' src={user.profile_pic_url}></img></Link>
+                            <Link to={'/profile'}><img className='profile-picture' src={user.profile_pic_url || default_pic} alt="Profile"></img></Link>
                             <p>{`🔥 ${user.streak}`}</p>
+                            <button type="button" onClick={logOut}>Log Out</button>
                         </div>
                     </div>
 
                     <div id='body'>
-                        <p>Today's Result</p>
-                        <div id='result-grid'></div>
-                        <p>{`Score: ${round}/6`}</p>
-                        <p>{`Word Of The Day is`}</p>
-                        <p>{`${wotd}`}</p>
+                        {played ? <>
+                            <p>Today's Result</p>
+                            <div id='result-grid'>
+                                {rows.map((row, i) => (
+                                    <div key={i} style={{ display: 'flex', gap: 4 }}>
+                                        {row.map((colour, j) => <div key={j} style={{ backgroundColor: colour, width: '1rem', height: '1rem' }}></div>)}
+                                    </div>
+                                ))}
+                            </div>
+                            <p>{`Score: ${round}/6`}</p>
+                            <p>Word Of The Day is</p>
+                            <p>{wotd}</p>
+                        </> : <>
+                            <p>You haven't played today.</p>
+                            <Link to="/game">Play today's word</Link>
+                        </>}
                     </div>
                 </div>
             }
