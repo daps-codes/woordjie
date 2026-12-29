@@ -10,6 +10,8 @@ import Login from './pages/login.jsx'
 import Profile from './pages/profile.jsx'
 import EditProfile from './pages/EditProfile.jsx'
 
+import AuthProvider from './auth/AuthProvider.jsx'
+import { RequireAuth, GuestOnly } from './auth/Guards.jsx'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 const router = createBrowserRouter([
@@ -18,14 +20,16 @@ const router = createBrowserRouter([
     { path: "/game", element: <Game /> },
     { path: "/result", element: <Result /> },
     { path: "/bye", element: <Bye /> },
-    { path: "/register", element: <Register /> },
-    { path: "/login", element: <Login /> },
-    { path: "/profile", element: <Profile /> },
-    { path: "/edit-profile", element: <EditProfile /> }
+    { path: "/register", element: <GuestOnly><Register /></GuestOnly> },
+    { path: "/login", element: <GuestOnly><Login /></GuestOnly> },
+    { path: "/profile", element: <RequireAuth><Profile /></RequireAuth> },
+    { path: "/edit-profile", element: <RequireAuth><EditProfile /></RequireAuth> }
 ])
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>
-        <RouterProvider router={router} />
+        <AuthProvider>
+            <RouterProvider router={router} />
+        </AuthProvider>
     </StrictMode>
 )

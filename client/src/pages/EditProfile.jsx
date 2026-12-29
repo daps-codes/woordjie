@@ -1,16 +1,17 @@
 import { useState } from "react";
-import { useNavigate, Navigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/auth.js";
 
 const server_url = "http://localhost:3000"
 const default_pic = 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68'
 
 function EditProfile(){
     const navigate = useNavigate()
-    const user = JSON.parse(localStorage.getItem('user'))
+    const { user, refreshUser } = useAuth()
     const [picture, setPicture] = useState(null) // newly chosen image, if any
     const [status, setStatus] = useState({ text: '', colour: 'green' })
 
-    if(!user) return <Navigate to="/login" />
+    if(!user) return <p>Loading...</p>
 
     const upload = (event) => {
         const image = event.target.files[0];
@@ -50,6 +51,7 @@ function EditProfile(){
                 throw new Error(`Response Status: ${response.status}`)
             }
             const result = await response.json()
+            await refreshUser()
             setStatus({ text: result.message, colour: 'green' })
         }catch(error){
             console.error(error)

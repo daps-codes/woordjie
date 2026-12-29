@@ -1,11 +1,11 @@
-import { useNavigate, useLocation, Link } from "react-router-dom"
+import { useLocation, Link } from "react-router-dom"
 import { useState } from "react"
-import { saveResult } from '../js/streak.js'
+import { useAuth } from '../auth/auth.js'
 
 const server_url = "http://localhost:3000"
 
 function Login(){
-    const navigate = useNavigate();
+    const { login } = useAuth();
     const location = useLocation();
     const [message, setMessage] = useState(location.state?.message ?? '')
 
@@ -25,10 +25,7 @@ function Login(){
             }
 
             const result = await response.json()
-            localStorage.setItem('token', result.token)
-            localStorage.removeItem('user') // may belong to another account
-            await saveResult() // covers a game played before logging in
-            navigate('/profile')
+            await login(result.token) // GuestOnly then moves on to the profile
         }catch(error){
             console.error(error)
             setMessage("Username or Password is incorrect.")
