@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { saveGuess } from '../js/progress.js'
 import { scoreGuess } from '../js/score.js'
 
-const colours = { green: "#7bb677", yellow: "#DABC45", gray: "#787C7F" }
+const colours = { green: "var(--green)", yellow: "var(--gold)", gray: "var(--gray)" }
 
 function Row({ width, id, wotd, onSendData, savedGuess }){
     const arr = new Array(width).fill('');
