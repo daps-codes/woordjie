@@ -10,8 +10,7 @@ function EditProfile(){
     
     const goBack = (event) => {
         event.preventDefault()
-        navigate('/profile')
-        navigate(0)
+        window.location.href = '/profile'
     }
 
     const upload = () => {
@@ -41,14 +40,13 @@ function EditProfile(){
             localStorage.setItem('URL',fileReaderEvent.target.result)
         }catch(e){
             console.error("Storage quota exceeded")
-        }
-              
+        }     
     }
 
     }
 
     useEffect(()=>{
-       document.getElementsByClassName("profile-picture")[0].style.backgroundImage = `url("${user.profile_pic_url}")`
+       document.getElementsByClassName("profile-picture")[0].style.backgroundImage = `url("${user.profile_pic_url == ''? 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68' : user.profile_pic_url}")` 
     }, [])
 
     async function handleSubmit(event){
@@ -57,7 +55,9 @@ function EditProfile(){
         const details = Object.fromEntries(formData.entries())
         const url = `${server_url}/profile`
         details.pp_url = localStorage.getItem('URL')
-        
+        details.name = details.name === '' ? user.name : details.name 
+        details.email = details.email === '' ? user.email : details.name 
+
         try{
             const response = await fetch(url, {
                 method: 'PUT',
