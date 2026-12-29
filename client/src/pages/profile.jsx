@@ -1,100 +1,73 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom';
 
 const server_url = "http://localhost:3000"
+const default_pic = 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68'
 
-function profile(){
+function Profile(){
+    const navigate = useNavigate()
+    const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user')))
+
     //gets profile data on render
     useEffect(()=>{
         async function fetchData(){
-        const token = localStorage.getItem('token');
-        const url = `${server_url}/profile`
+            try{
+                const response = await fetch(`${server_url}/profile`, {
+                    headers: { 'Authorization': localStorage.getItem('token') ?? '' }
+                });
 
-        try{
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    'Authorization': `${token}`
+                if(response.status === 401){
+                    localStorage.removeItem('token')
+                    localStorage.removeItem('user')
+                    navigate('/login')
+                    return
                 }
-            });
+                if(!response.ok){
+                    throw new Error(`Response Status: ${response.status}`)
+                }
 
-            if(!response.ok){
-                throw new Error(`Response Status: ${response.status}`)
+                const result = await response.json();
+                localStorage.setItem('user', JSON.stringify(result));
+                setUser(result)
+            }catch(error){
+                console.error(error)
             }
-
-            const result = await response.json();
-
-            // Store user object into localStorage
-            localStorage.setItem('user', JSON.stringify(result));
-
-            // update page with details
-            //document.getElementsByClassName('profile-pic')[0].src = result.profile_pic_url == ''? 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68' : result.profile_pic_url 
-            //document.getElementById('name').textContent = result.name
-            //document.getElementById('email').textContent = result.email
-            //document.getElementById('date').textContent = result.date_joined
-            //document.getElementById('streak').textContent = `${result.streak}`
-        }catch(error){
-            console.log(error)
         }
-        console.log("FETCH DATA SUCCESSFULLY.")
-        }
+        fetchData()
+    },[navigate])
 
-        // check localStorage first before making request
-        //if(!localStorage.getItem('user') || localStorage.getItem('profileUpdated') === "true"){
-            fetchData()
-            //localStorage.removeItem('profileUpdated')
-        //}
-
-        const user = JSON.parse(localStorage.getItem('user'))
-
-        // update page with details
-        document.getElementsByClassName('profile-pic')[0].src = user.profile_pic_url == ''? 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68' : user.profile_pic_url 
-        document.getElementById('name').textContent = user.name
-        document.getElementById('email').textContent = user.email
-        document.getElementById('date').textContent = user.date_joined
-        document.getElementById('streak').textContent = `${user.streak}`
-    },[])
-
-    const navigate = useNavigate()
-
-    const edit = () => {
-        navigate("/edit-profile")
-    }
+    if(!user) return <p>Loading profile...</p>
 
     return(
         <div id="profile-page">
-            
             <div className='inner-container'>
                 <Link className='button' to={"/"}>Back</Link>
                 <div className="profile-pic-wrapper">
-                    <img className="profile-pic" src={null} />
+                    <img className="profile-pic" src={user.profile_pic_url || default_pic} alt="" />
                 </div>
-                    
-                
 
                 <div id='content'>
-                
-                <p id="name"></p>
+                    <p id="name">{user.name}</p>
 
-                <div id="center">
-                    <div>
-                    <label>Email Address
-                        <p id="email"></p>
-                    </label>
-                    <label>Date Joined
-                        <p id="date"></p>
-                    </label>
+                    <div id="center">
+                        <div>
+                            <label>Email Address
+                                <p id="email">{user.email}</p>
+                            </label>
+                            <label>Date Joined
+                                <p id="date">{user.date_joined}</p>
+                            </label>
+                        </div>
+                        <button onClick={() => navigate("/edit-profile")} className="button edit-btn" id="editBtn">Edit</button>
                     </div>
-                    <button onClick={edit} className="button edit-btn" id="editBtn">Edit</button>
-                </div>
 
-                <label id="streak-label">Streak
-                <p id="streak"></p>days
-                </label>
+                    <label id="streak-label">Streak
+                        <p id="streak">{user.streak}</p>days
+                    </label>
                 </div>
             </div>
         </div>
     )
 }
 
-export default profile
+export default Profile
