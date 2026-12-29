@@ -1,65 +1,43 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, Navigate } from "react-router-dom";
 
 const server_url = "http://localhost:3000"
+const default_pic = 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68'
 
 function EditProfile(){
     const navigate = useNavigate()
-
     const user = JSON.parse(localStorage.getItem('user'))
-    
-    const goBack = (event) => {
-        event.preventDefault()
-        window.location.href = '/profile'
-    }
+    const [picture, setPicture] = useState(null) // newly chosen image, if any
+    const [status, setStatus] = useState({ text: '', colour: 'green' })
 
-    const upload = () => {
-        const fileUploadInput = document.querySelector('.file-uploader');
-        
-        // using index [0] to take the first file from the array
-        const image = fileUploadInput.files[0];
+    if(!user) return <Navigate to="/login" />
 
-        // check if the file selected is not an image file
-        if (!image.type.includes('image')) {
+    const upload = (event) => {
+        const image = event.target.files[0];
+        if(!image) return;
+
+        if (!image.type.startsWith('image/')) {
             return alert('Only images are allowed!');
         }
-
-        // check if size (in bytes) exceeds 10 MB
-        if (image.size > 10_000_000) {
-            return alert('Maximum upload size is 10MB!');
+        // check if size (in bytes) exceeds 7 MB (encoding adds about a third)
+        if (image.size > 7_000_000) {
+            return alert('Maximum upload size is 7MB!');
         }
 
         const fileReader = new FileReader();
+        fileReader.onload = () => setPicture(fileReader.result);
         fileReader.readAsDataURL(image);
-
-        fileReader.onload = (fileReaderEvent) => {
-        const profilePicture = document.querySelector('.profile-picture');
-        profilePicture.style.backgroundImage = `url(${fileReaderEvent.target.result})`;
-        
-        try{
-            localStorage.setItem('URL',fileReaderEvent.target.result)
-        }catch(e){
-            console.error("Storage quota exceeded")
-        }     
     }
-
-    }
-
-    useEffect(()=>{
-       document.getElementsByClassName("profile-picture")[0].style.backgroundImage = `url("${user.profile_pic_url == ''? 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68' : user.profile_pic_url}")` 
-    }, [])
 
     async function handleSubmit(event){
         event.preventDefault();
-        const formData = new FormData(event.target)
-        const details = Object.fromEntries(formData.entries())
-        const url = `${server_url}/profile`
-        details.pp_url = localStorage.getItem('URL')
-        details.name = details.name === '' ? user.name : details.name 
-        details.email = details.email === '' ? user.email : details.name 
+        const details = Object.fromEntries(new FormData(event.target).entries())
+        details.name = details.name || user.name
+        details.email = details.email || user.email
+        details.pp_url = picture
 
         try{
-            const response = await fetch(url, {
+            const response = await fetch(`${server_url}/profile`, {
                 method: 'PUT',
                 headers: {
                     'Authorization': localStorage.getItem('token'),
@@ -72,44 +50,27 @@ function EditProfile(){
                 throw new Error(`Response Status: ${response.status}`)
             }
             const result = await response.json()
-            
-            document.getElementById('status').style.color = 'green'
-            document.getElementById('status').textContent = result.message
-            localStorage.setItem('profileUpdated', true);
+            setStatus({ text: result.message, colour: 'green' })
         }catch(error){
             console.error(error)
-             document.getElementById('status').style.color = 'red'
-            document.getElementById('status').textContent = 'Profile update failed.'
+            setStatus({ text: 'Profile update failed.', colour: 'red' })
         }
-        
     }
 
     return (
-        <>
         <form onSubmit={handleSubmit} id="edit-profile">
-            <button className="button" onClick={goBack}>{'Back'}</button>
-           
-           {/* <div className="field">
-                <div className="profile-pic-wrapper">
-                    <img className="profile-pic" src={null} />
-                </div>
-            </div>
-           */}
-            <div className="profile-picture">
-            <h1 className="upload-icon">
-                <i className="fa fa-camera" aria-hidden="true"></i>
-            </h1>
-            <input
-                className="file-uploader"
-                type="file"
-                onChange={upload}
-                accept="image/*"
-            />
+            <button type="button" className="button" onClick={() => navigate('/profile')}>Back</button>
+
+            <div className="profile-picture" style={{ backgroundImage: `url("${picture || user.profile_pic_url || default_pic}")` }}>
+                <h1 className="upload-icon">
+                    <i className="fa fa-camera" aria-hidden="true"></i>
+                </h1>
+                <input className="file-uploader" type="file" onChange={upload} accept="image/*" />
             </div>
 
             <div className="field">
                 <label htmlFor="name">Name</label>
-                <input type="name" name="name" placeholder={user.name}></input>
+                <input type="text" name="name" placeholder={user.name}></input>
             </div>
 
             <div className="field">
@@ -117,10 +78,9 @@ function EditProfile(){
                 <input type="email" name="email" placeholder={user.email}></input>
             </div>
 
-            <p id="status"></p>
+            <p id="status" style={{ color: status.colour }}>{status.text}</p>
             <button className="button edit-btn" id="editBtn">Save Changes</button>
         </form>
-        </>
     )
 }
 
