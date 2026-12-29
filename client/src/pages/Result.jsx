@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { saveResult } from '../js/streak.js';
 
 function Result(){
     const location = useLocation();
-    const { won, round, wordOfTheDay} = location.state;
+    const { won, round, wordOfTheDay, day } = location.state;
 
     const congrats = "Congratulations! You win. The Word of the Day is";
     const lossMsg = "Unfortunately you lost. The Word of the Day is";
@@ -13,6 +14,8 @@ function Result(){
         localStorage.setItem('won', won);
         localStorage.setItem('round', round);
         localStorage.setItem('wotd', wordOfTheDay);
+        localStorage.setItem('playedDay', day);
+        saveResult();
 
         const resultGrid = document.getElementById('result-grid');
         
@@ -22,7 +25,7 @@ function Result(){
             }).join('')}</div>`}
             ).join('');
         
-    }, [])  
+    }, [won, round, wordOfTheDay, day])  
     return (
         <div className='container'>
             <div id='result-grid'></div>
