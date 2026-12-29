@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 const server_url = "http://localhost:3000"
 
@@ -40,10 +40,10 @@ function profile(){
         }
 
         // check localStorage first before making request
-        if(!localStorage.getItem('user') || localStorage.getItem('profileUpdated') === "true"){
+        //if(!localStorage.getItem('user') || localStorage.getItem('profileUpdated') === "true"){
             fetchData()
-            localStorage.removeItem('profileUpdated')
-        }
+            //localStorage.removeItem('profileUpdated')
+        //}
 
         const user = JSON.parse(localStorage.getItem('user'))
 
@@ -63,8 +63,9 @@ function profile(){
 
     return(
         <div id="profile-page">
-
+            
             <div className='inner-container'>
+                <Link className='button' to={"/"}>Back</Link>
                 <div className="profile-pic-wrapper">
                     <img className="profile-pic" src={null} />
                 </div>
