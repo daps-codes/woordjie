@@ -5,6 +5,8 @@ import { scoreGuess } from '../js/score.js'
 import { loadGuesses, saveGuess } from '../js/progress.js'
 
 const names = { green: 'green', yellow: 'gold', gray: 'gray' }
+const FLIP = 250 // delay between tiles, ms
+const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const rank = { gray: 1, gold: 2, green: 3 }
 
 function Grid({ height, width, wotd, onRoundEnd }){
@@ -12,6 +14,8 @@ function Grid({ height, width, wotd, onRoundEnd }){
     const [guesses, setGuesses] = useState(() => loadGuesses(wotd))
     const [current, setCurrent] = useState('')
     const [message, setMessage] = useState('')
+    const [revealing, setRevealing] = useState(null) // row that is flipping
+    const [shake, setShake] = useState(false)
 
     const scores = guesses.map((guess) => scoreGuess(guess, wotd).map((name) => names[name]))
     const won = guesses.includes(wotd)
@@ -19,17 +23,23 @@ function Grid({ height, width, wotd, onRoundEnd }){
 
     // best result so far for each letter, to colour the keyboard
     const keyStates = {}
-    guesses.forEach((guess, i) => [...guess].forEach((letter, j) => {
+    guesses.slice(0, revealing ?? guesses.length).forEach((guess, i) => [...guess].forEach((letter, j) => {
         const score = scores[i][j]
         if(rank[score] > (rank[keyStates[letter]] ?? 0)) keyStates[letter] = score
     }))
 
     const press = (key) => {
-        if(over) return
+        if(over || revealing !== null) return
         setMessage('')
 
         if(key === 'Enter'){
-            if(current.length < width) return setMessage('Not enough letters')
+            if(current.length < width){
+                setShake(true)
+                setTimeout(() => setShake(false), 500)
+                return setMessage('Not enough letters')
+            }
+            setRevealing(guesses.length)
+            setTimeout(() => setRevealing(null), calm() ? 0 : width * FLIP + 500)
             saveGuess(wotd, current)
             setGuesses([...guesses, current])
             setCurrent('')
@@ -57,8 +67,14 @@ function Grid({ height, width, wotd, onRoundEnd }){
         scores.forEach((row, i) => {
             localStorage.setItem(`Outcome-${i}`, JSON.stringify(row.map((score) => `var(--${score})`)))
         })
-        if(over) onRoundEnd(true, won, guesses.length)
     }, [guesses])
+
+    // leave a moment to see the last row before moving on
+    useEffect(() => {
+        if(!over || revealing !== null) return
+        const timer = setTimeout(() => onRoundEnd(true, won, guesses.length), 1200)
+        return () => clearTimeout(timer)
+    }, [over, revealing])
 
     return (
         <>
@@ -66,7 +82,9 @@ function Grid({ height, width, wotd, onRoundEnd }){
                 {Array.from({ length: height }, (_, i) => (
                     <Row key={i} width={width}
                         letters={guesses[i] ?? (i === guesses.length ? current : '')}
-                        scores={scores[i]} />
+                        scores={scores[i]} flip={i === revealing ? FLIP : 0}
+                        className={shake && i === guesses.length ? 'shake'
+                            : won && revealing === null && i === guesses.length - 1 ? 'bounce' : ''} />
                 ))}
             </div>
             <p className="message" role="status">{message}</p>

@@ -7,6 +7,7 @@ import Grid from '../components/Grid.jsx';
 function Game(){
     const [round, setRound] = useState(1);
     const [word, setWord] = useState('');
+    const [failed, setFailed] = useState(false);
     const [redirect, setRedirect] = useState(false);
     const [won, setWon] = useState(false);
     const [played, setPlayed] = useState(null); // null while checking
@@ -41,7 +42,8 @@ function Game(){
     useEffect(()=>{
         async function loadWord(){
             const wotd = await getWord();
-            setWord(wotd)
+            setWord(wotd ?? '')
+            setFailed(!wotd)
         }
         loadWord()
     }, [])
@@ -80,7 +82,10 @@ function Game(){
             <div id="grid">
                 {word
                     ? <Grid onRoundEnd={redir} height={6} width={5} wotd={word}/>
-                    : <p>Loading today's word...</p>}
+                    : failed
+                        ? <><p role="alert">Couldn't load today's word. Check your connection.</p>
+                            <button className="button" onClick={() => window.location.reload()}>Try again</button></>
+                        : <p>Loading today's word...</p>}
             </div>
         </div>
     )
