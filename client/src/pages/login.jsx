@@ -1,8 +1,8 @@
+import { server_url } from '../js/config.js'
 import { useLocation, Link } from "react-router-dom"
 import { useState } from "react"
 import { useAuth } from '../auth/auth.js'
 
-const server_url = "http://localhost:3000"
 
 function Login(){
     const { login } = useAuth();

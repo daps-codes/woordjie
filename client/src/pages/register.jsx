@@ -1,7 +1,7 @@
+import { server_url } from '../js/config.js'
 import { useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
 
-const server_url = "http://localhost:3000"
 
 function Register(){
     const navigate = useNavigate();
@@ -22,6 +22,7 @@ function Register(){
             });
             // the server answers 503 when the email is taken
             if(response.status === 503) return setMessage("That email may already be registered. Try logging in.")
+            if(response.status === 400) return setMessage((await response.json()).message)
             if(!response.ok) throw new Error(`Response status: ${response.status}`)
 
             navigate('/login', {state: {message: "Account created. Log in below."} });
@@ -44,7 +45,7 @@ function Register(){
                     <input type="email" name="email" autoComplete="email" required />
                 </label>
                 <label className="field">Password
-                    <input type="password" name="password" autoComplete="new-password" required />
+                    <input type="password" name="password" autoComplete="new-password" minLength={8} required />
                 </label>
                 <p role="alert">{message}</p>
                 <button className="button" disabled={busy}>{busy ? 'Registering...' : 'Register'}</button>

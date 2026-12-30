@@ -1,4 +1,4 @@
-const server_url = "http://localhost:3000"
+import { server_url } from './config.js'
 
 export const today = () => new Date().toLocaleDateString('en-CA')
 

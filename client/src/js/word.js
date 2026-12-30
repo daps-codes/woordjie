@@ -1,9 +1,9 @@
+import { server_url } from './config.js'
+
 // Fetches the word of the day from the server
 export async function getWord(){
-    const url = "http://localhost:3000/data/word"
-
     try{
-        const response = await fetch(url);
+        const response = await fetch(`${server_url}/data/word`);
         if(!response.ok){
             throw new Error(`Response status: ${response.status}`)
         }

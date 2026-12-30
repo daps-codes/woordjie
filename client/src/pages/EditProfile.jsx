@@ -1,8 +1,8 @@
+import { server_url } from '../js/config.js'
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/auth.js";
 
-const server_url = "http://localhost:3000"
 const default_pic = '/default-avatar.svg'
 
 function EditProfile(){

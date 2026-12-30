@@ -1,3 +1,4 @@
+import { server_url } from '../js/config.js';
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from 'react-router-dom';
 import { getWord } from '../js/word.js';
@@ -18,7 +19,7 @@ function Game(){
             const token = localStorage.getItem('token')
             if(token){
                 try{
-                    const response = await fetch('http://localhost:3000/profile', { headers: { 'Authorization': token } })
+                    const response = await fetch(`${server_url}/profile`, { headers: { 'Authorization': token } })
                     if(response.ok){
                         const user = await response.json()
                         setPlayed(user.playedToday)

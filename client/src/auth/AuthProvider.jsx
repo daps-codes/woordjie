@@ -1,8 +1,8 @@
+import { server_url } from '../js/config.js'
 import { useState, useCallback, useEffect } from 'react'
 import { AuthContext } from './auth.js'
 import { saveResult } from '../js/streak.js'
 
-const server_url = "http://localhost:3000"
 
 // The single source of truth for who is logged in
 export default function AuthProvider({ children }){
