@@ -42,12 +42,12 @@ function Login(){
             <form onSubmit={handleSubmit} id="login" className="form">
                 <div className="field">
                     <label htmlFor="email">Email Address</label>
-                    <input type="email" name="email" placeholder="user@example.com" required></input>
+                    <input type="email" id="email" name="email" placeholder="user@example.com" required></input>
                 </div>
 
                 <div className="field">
                     <label htmlFor="password">Password</label>
-                    <input type="password" name="password" required></input>
+                    <input type="password" id="password" name="password" required></input>
                 </div>
                 <input className="button" type="submit" value={"Log In"}/>
                 <p>Not a user? <Link to="/register">Register</Link></p>

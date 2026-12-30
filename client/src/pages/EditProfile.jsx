@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/auth.js";
 
 const server_url = "http://localhost:3000"
-const default_pic = 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68'
+const default_pic = '/default-avatar.svg'
 
 function EditProfile(){
     const navigate = useNavigate()
@@ -72,12 +72,12 @@ function EditProfile(){
 
             <div className="field">
                 <label htmlFor="name">Name</label>
-                <input type="text" name="name" placeholder={user.name}></input>
+                <input type="text" id="name" name="name" placeholder={user.name}></input>
             </div>
 
             <div className="field">
                 <label htmlFor="email">Email Address</label>
-                <input type="email" name="email" placeholder={user.email}></input>
+                <input type="email" id="email" name="email" placeholder={user.email}></input>
             </div>
 
             <p id="status" style={{ color: status.colour }}>{status.text}</p>

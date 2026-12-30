@@ -4,7 +4,7 @@ import { useAuth } from './auth/auth.js'
 import { today } from './js/streak.js'
 import './App.css'
 
-const default_pic = 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68'
+const default_pic = '/default-avatar.svg'
 
 function App(){
     const { token, user, logout, refreshUser } = useAuth();

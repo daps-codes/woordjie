@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useAuth } from '../auth/auth.js'
 import { useNavigate, Link } from 'react-router-dom';
 
-const default_pic = 'https://qph.cf2.quoracdn.net/main-qimg-f32f85d21d59a5540948c3bfbce52e68'
+const default_pic = '/default-avatar.svg'
 
 function Profile(){
     const navigate = useNavigate()

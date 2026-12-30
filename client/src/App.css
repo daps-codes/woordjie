@@ -140,3 +140,5 @@ a.button{ display: inline-block; }
 .row.bounce .tile{ animation: bounce .6s; }
 @keyframes bounce{ 40%{ transform: translateY(-18px); } 70%{ transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce){ *{ animation: none !important; transition: none !important; } }
+
+.home-link{ align-self: flex-start; padding: .25rem .5rem; }

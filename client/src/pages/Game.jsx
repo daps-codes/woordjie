@@ -77,6 +77,7 @@ function Game(){
 
     return (
         <div id="game">
+            <Link className="home-link" to="/">Home</Link>
             <h1>Wordle</h1>
             <p>Good luck. Happy Guessing below!</p>
             <div id="grid">
