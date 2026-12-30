@@ -1,17 +1,16 @@
 import express from "express"
 import { getWord, isValidWord } from '../js/word.js'
-import db from "../db.js";
+import { get, run } from "../db.js";
 import { day, currentStreak } from '../js/streak.js'
 const router = express.Router()
 
 // Today's word and definition, asking the word API only if none is saved
 async function todaysWord(){
-    const select = db.prepare(`SELECT wotd AS word, definition FROM wotd WHERE day = ?`)
-    const saved = select.get(day())
+    const saved = await get(`SELECT wotd AS word, definition FROM wotd WHERE day = ?`, day())
     if(saved) return saved
 
     const { word, definition } = await getWord(day())
-    db.prepare(`INSERT OR REPLACE INTO wotd(wotd, definition, day) VALUES(?,?,?)`).run(word, definition, day())
+    await run(`INSERT OR REPLACE INTO wotd(wotd, definition, day) VALUES(?,?,?)`, word, definition, day())
     return { word, definition }
 }
 
@@ -31,9 +30,9 @@ router.get('/check/:guess', async (req, res) => {
 })
 
 // Update a user's streak (only the first result of each day counts)
-router.put('/update-streak', (req, res) => {
+router.put('/update-streak', async (req, res) => {
     const won = req.body.won === true || req.body.won === 'true'
-    const row = db.prepare(`SELECT * FROM streaks WHERE user_id = ?`).get(req.userId)
+    const row = await get(`SELECT * FROM streaks WHERE user_id = ?`, req.userId)
 
     if(row.last_played_day === day()){
         return res.json({ streak: currentStreak(row) })
@@ -42,8 +41,8 @@ router.put('/update-streak', (req, res) => {
     const streak = won ? currentStreak(row) + 1 : 0
     const lastCorrect = won ? day() : row.last_correct_day
 
-    db.prepare(`UPDATE streaks SET streak = ?, last_correct_day = ?, last_played_day = ? WHERE user_id = ?`)
-        .run(streak, lastCorrect, day(), req.userId)
+    await run(`UPDATE streaks SET streak = ?, last_correct_day = ?, last_played_day = ? WHERE user_id = ?`,
+        streak, lastCorrect, day(), req.userId)
 
     res.json({ streak })
 })

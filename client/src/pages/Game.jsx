@@ -83,7 +83,7 @@ function Game(){
             <p>Good luck. Happy Guessing below!</p>
             <div id="grid">
                 {word
-                    ? <Grid onRoundEnd={redir} height={5} width={6} wotd={word}/>
+                    ? <Grid onRoundEnd={redir} height={6} width={6} wotd={word}/>
                     : failed
                         ? <><p role="alert">Couldn't load today's word. Check your connection.</p>
                             <button className="button" onClick={() => window.location.reload()}>Try again</button></>

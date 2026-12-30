@@ -1,14 +1,14 @@
 import express from "express";
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import db from '../db.js'
+import { get, run } from '../db.js'
 
 const router = express.Router()
 
 const text = (value) => typeof value === 'string' ? value.trim() : ''
 const createToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '24h' })
 
-router.post('/register', (req, res) =>{
+router.post('/register', async (req, res) =>{
     const name = text(req.body?.name)
     const email = text(req.body?.email)
     const password = typeof req.body?.password === 'string' ? req.body.password : ''
@@ -18,12 +18,12 @@ router.post('/register', (req, res) =>{
     }
 
     try{
-        const insertUser = db.prepare(`INSERT INTO users(name, email, password, date_joined) VALUES(?,?,?,?)`)
-        const result = insertUser.run(name, email, bcrypt.hashSync(password, 10), new Date().toLocaleDateString('en-GB'))
+        const result = await run(`INSERT INTO users(name, email, password, date_joined) VALUES(?,?,?,?)`,
+            name, email, bcrypt.hashSync(password, 10), new Date().toLocaleDateString('en-GB'))
         const userID = Number(result.lastInsertRowid)
 
         // Set default streak (0)
-        db.prepare(`INSERT INTO streaks(user_id) VALUES(?)`).run(userID)
+        await run(`INSERT INTO streaks(user_id) VALUES(?)`, userID)
 
         res.json({ token: createToken(userID) })
     }catch(err){
@@ -32,13 +32,13 @@ router.post('/register', (req, res) =>{
     }
 })
 
-router.post('/login', (req, res) =>{
+router.post('/login', async (req, res) =>{
     const email = text(req.body?.email)
     const password = typeof req.body?.password === 'string' ? req.body.password : ''
 
     try{
         //Gets a user that has the matching email and hasn't been deleted
-        const user = db.prepare(`SELECT * FROM users WHERE email = ? AND isDeleted = 0`).get(email)
+        const user = await get(`SELECT * FROM users WHERE email = ? AND isDeleted = 0`, email)
 
         if(!user){
             return res.status(404).send({message: "User not found."})

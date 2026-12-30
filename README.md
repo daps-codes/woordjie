@@ -1,6 +1,6 @@
 # South African Wordle
 
-Guess the six-letter South African word of the day in five tries. Includes accounts, daily streaks and profile pictures.
+Guess the six-letter South African word of the day in six tries. Includes accounts, daily streaks and profile pictures.
 
 ## Parts
 
@@ -34,7 +34,7 @@ Optional settings: `WORD_API_URL` in `server/.env`, and `VITE_SERVER_URL` in `cl
 
 ## Data
 
-Accounts are stored in `server/wordle.db`. Delete it, with the server stopped, to start again.
+Locally, accounts are stored in `server/wordle.db`. Delete it, with the server stopped, to start again. When deployed, set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to use Turso.
 
 ## Known limitations
 
