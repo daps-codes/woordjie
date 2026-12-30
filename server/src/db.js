@@ -33,6 +33,7 @@ db.exec(`
     CREATE TABLE IF NOT EXISTS wotd(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         wotd TEXT UNIQUE,
+        definition TEXT,
         day TEXT
     )
 `)

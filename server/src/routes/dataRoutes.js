@@ -1,44 +1,33 @@
 import express from "express"
-import getWord from '../js/word.js'
+import { getWord, isValidWord } from '../js/word.js'
 import db from "../db.js";
-import cron from 'node-cron'
 import { day, currentStreak } from '../js/streak.js'
 const router = express.Router()
 
-let wordOfTheDay = "";
+// Today's word and definition, asking the word API only if none is saved
+async function todaysWord(){
+    const select = db.prepare(`SELECT wotd AS word, definition FROM wotd WHERE day = ?`)
+    const saved = select.get(day())
+    if(saved) return saved
 
-// Loads today's word, fetching a new one only if there isn't one saved
-async function retrieveWord(){
-    const saved = db.prepare(`SELECT wotd FROM wotd WHERE day = ?`).get(day());
-    if(saved){
-        wordOfTheDay = saved.wotd;
-        return;
-    }
-
-    // a few attempts, in case of a repeat word or a failed request
-    for(let attempt = 0; attempt < 5; attempt++){
-        const word = await getWord();
-        if(!word || db.prepare(`SELECT wotd FROM wotd WHERE wotd = ?`).get(word)) continue;
-
-        db.prepare(`INSERT INTO wotd(wotd, day) VALUES(?,?)`).run(word, day());
-        wordOfTheDay = word;
-        return;
-    }
-    wordOfTheDay = "";
-    console.error("Could not get a word of the day");
+    const { word, definition } = await getWord(day())
+    db.prepare(`INSERT OR REPLACE INTO wotd(wotd, definition, day) VALUES(?,?,?)`).run(word, definition, day())
+    return { word, definition }
 }
 
-// Runs every 24 hours at midnight (00:00)
-cron.schedule('0 0 * * *', () => {
-    retrieveWord()
+// Gets the word of the day
+router.get('/word', async (req, res) => {
+    try{
+        res.json(await todaysWord())
+    }catch(error){
+        console.error(error.message)
+        res.status(503).json({ message: "Word unavailable" })
+    }
 })
 
-retrieveWord();
-
-// Gets the word of the day 
-router.get('/word', (req, res) =>{
-    res.json({ word: wordOfTheDay });
-    console.log("Request handled");
+// Is this guess a real word?
+router.get('/check/:guess', async (req, res) => {
+    res.json({ valid: await isValidWord(req.params.guess) })
 })
 
 // Update a user's streak (only the first result of each day counts)
