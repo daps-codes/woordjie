@@ -18,11 +18,11 @@ function EditProfile(){
         if(!image) return;
 
         if (!image.type.startsWith('image/')) {
-            return alert('Only images are allowed!');
+            return setStatus({ text: 'Choose an image file.', colour: '#a32020' });
         }
         // check if size (in bytes) exceeds 7 MB (encoding adds about a third)
         if (image.size > 7_000_000) {
-            return alert('Maximum upload size is 7MB!');
+            return setStatus({ text: 'Choose an image under 7MB.', colour: '#a32020' });
         }
 
         const fileReader = new FileReader();

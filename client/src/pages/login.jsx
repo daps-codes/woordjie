@@ -20,6 +20,9 @@ function Login(){
                 body: JSON.stringify(userObj)
             });
 
+            if(response.status === 401 || response.status === 404){
+                return setMessage("Email or password is incorrect.")
+            }
             if(!response.ok){
                 throw new Error(`Response Status: ${response.status}`)
             }
@@ -28,7 +31,7 @@ function Login(){
             await login(result.token) // GuestOnly then moves on to the profile
         }catch(error){
             console.error(error)
-            setMessage("Username or Password is incorrect.")
+            setMessage("Couldn't log you in. Check your connection and try again.")
         }
     }
 

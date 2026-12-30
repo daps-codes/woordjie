@@ -5,7 +5,7 @@ function Bye(){
     const { token } = useAuth()
 
     return (
-        <div>
+        <div className='container'>
             <p>Thanks for playing Wordle. Goodbye.</p>
             {token
                 ? <p><Link to="/">Home</Link></p>

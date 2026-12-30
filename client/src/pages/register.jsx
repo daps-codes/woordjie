@@ -1,60 +1,54 @@
-import { useEffect } from "react"
+import { useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
 
 const server_url = "http://localhost:3000"
 
 function Register(){
-    
     const navigate = useNavigate();
+    const [message, setMessage] = useState('')
+    const [busy, setBusy] = useState(false)
 
     async function handleSubmit(event){
-            event.preventDefault();
-            const formData = new FormData(event.target)
-            const userObj = Object.fromEntries(formData.entries());
-            const url = `${server_url}/auth/register`;
-            try{
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(userObj)
-                });
+        event.preventDefault();
+        const userObj = Object.fromEntries(new FormData(event.target).entries());
+        setBusy(true)
+        setMessage('')
 
-                if(!response.ok){
-                    throw new Error(`Response status: ${response.status}`);
-                }
-                navigate('/login', {state: {message: "Account created successfully. Log in below."} });
-                const result = await response.status();
-                console.log(result);
-                
-            }catch(error){
-                const responseEl = document.getElementById('response');
-                responseEl.innerHTML = "Account already exists. Log In below."
-            }
+        try{
+            const response = await fetch(`${server_url}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userObj)
+            });
+            // the server answers 503 when the email is taken
+            if(response.status === 503) return setMessage("That email may already be registered. Try logging in.")
+            if(!response.ok) throw new Error(`Response status: ${response.status}`)
+
+            navigate('/login', {state: {message: "Account created. Log in below."} });
+        }catch(error){
+            console.error(error)
+            setMessage("Couldn't create your account. Check your connection and try again.")
+        }finally{
+            setBusy(false)
         }
+    }
 
     return(
         <div id="auth" className="container">
-            <h3>Register Now</h3>
-            <form onSubmit={handleSubmit} id="register" action="" className="form" method="post">
-                <div className="field">
-                <label htmlFor="Name">Name</label>
-                <input type="text" name="name" placeholder="Enter Name" required></input>
-                </div>
-
-                <div className="field">
-                <label htmlFor="email">Email Address</label>
-                <input type="email" name="email" placeholder="user@example.com" required></input>
-                </div>
-
-                <div className="field">
-                <label htmlFor="password">Password</label>
-                <input type="password" name="password" required></input>
-                </div>
-                <p id="response"></p>
-                <input className="button" type="submit" value={"Register"}/>
-                <p>Already a user? <Link to="/login">Log In</Link></p>
+            <h1>Register</h1>
+            <form onSubmit={handleSubmit} id="register" className="form">
+                <label className="field">Name
+                    <input type="text" name="name" autoComplete="name" required />
+                </label>
+                <label className="field">Email address
+                    <input type="email" name="email" autoComplete="email" required />
+                </label>
+                <label className="field">Password
+                    <input type="password" name="password" autoComplete="new-password" required />
+                </label>
+                <p role="alert">{message}</p>
+                <button className="button" disabled={busy}>{busy ? 'Registering...' : 'Register'}</button>
+                <p>Already a user? <Link to="/login">Log in</Link></p>
             </form>
         </div>
     )

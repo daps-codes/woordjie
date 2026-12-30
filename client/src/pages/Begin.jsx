@@ -3,15 +3,14 @@ import { Link } from 'react-router-dom'
 function Begin(){
     return (
         <div className='container' id='begin'>
-            <h1>Let's Play Wordle!</h1>
-            <p>Shall we begin?</p>
-
+            <h1>Ready to play?</h1>
+            <p>Six guesses to find today's five-letter word.</p>
             <div className='button-container'>
-                <button className='button'><Link to="/game">Yes</Link></button>
-                <button className='button'><Link to="/bye">No</Link></button>
+                <Link className='button' to="/game">Play</Link>
+                <Link className='button secondary' to="/bye">Not now</Link>
             </div>
         </div>
     )
 }
 
-export default Begin;
+export default Begin

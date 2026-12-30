@@ -32,9 +32,7 @@ function Result(){
             <div id='result-grid'></div>
             <p> Score: {round}/6</p>
             <p>{won == true ? congrats : lossMsg} {wordOfTheDay}</p>
-            <button className='button'>
-                {token ? <Link to="/">Continue</Link> : <Link to="/bye">Continue</Link>}
-            </button>
+            <Link className='button' to={token ? "/" : "/bye"}>Continue</Link>
         </div>
     )
 }
