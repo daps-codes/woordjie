@@ -27,7 +27,7 @@ function App(){
 
             {!token && <div className='container'>
             <h1>Welcome to Wordle!</h1>
-            <p>The rules are simple. Guess the 5 letter word of the day. You have six guesses. After each round, each letter of your guess is assigned a colour:
+            <p>The rules are simple. Guess the 6 letter South African word of the day. You have five guesses. After each round, each letter of your guess is assigned a colour:
             </p>
             <ul>
                 <li>Grey: not in the word</li>
@@ -66,7 +66,7 @@ function App(){
                                     </div>
                                 ))}
                             </div>
-                            <p>{`Score: ${round}/6`}</p>
+                            <p>{`Score: ${round}/5`}</p>
                             <p>Word Of The Day is</p>
                             <p>{wotd}</p>
                         </> : <>

@@ -30,7 +30,7 @@ function Result(){
     return (
         <div className='container'>
             <div id='result-grid'></div>
-            <p> Score: {round}/6</p>
+            <p> Score: {round}/5</p>
             <p>{won == true ? congrats : lossMsg} {wordOfTheDay}</p>
             <Link className='button' to={token ? "/" : "/bye"}>Continue</Link>
         </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Row from './Row.jsx'
 import Keyboard from './Keyboard.jsx'
+import { checkWord } from '../js/check.js'
 import { scoreGuess } from '../js/score.js'
 import { loadGuesses, saveGuess } from '../js/progress.js'
 
@@ -16,6 +17,7 @@ function Grid({ height, width, wotd, onRoundEnd }){
     const [message, setMessage] = useState('')
     const [revealing, setRevealing] = useState(null) // row that is flipping
     const [shake, setShake] = useState(false)
+    const [checking, setChecking] = useState(false)
 
     const scores = guesses.map((guess) => scoreGuess(guess, wotd).map((name) => names[name]))
     const won = guesses.includes(wotd)
@@ -28,16 +30,25 @@ function Grid({ height, width, wotd, onRoundEnd }){
         if(rank[score] > (rank[keyStates[letter]] ?? 0)) keyStates[letter] = score
     }))
 
-    const press = (key) => {
-        if(over || revealing !== null) return
+    const reject = (text) => {
+        setShake(true)
+        setTimeout(() => setShake(false), 500)
+        setMessage(text)
+    }
+
+    const press = async (key) => {
+        if(over || revealing !== null || checking) return
         setMessage('')
 
         if(key === 'Enter'){
             if(current.length < width){
-                setShake(true)
-                setTimeout(() => setShake(false), 500)
-                return setMessage('Not enough letters')
+                return reject('Not enough letters')
             }
+            setChecking(true)
+            const valid = await checkWord(current)
+            setChecking(false)
+            if(valid === null) return setMessage("Couldn't check that word. Try again.")
+            if(!valid) return reject('Not in the word list')
             setRevealing(guesses.length)
             setTimeout(() => setRevealing(null), calm() ? 0 : width * FLIP + 500)
             saveGuess(wotd, current)

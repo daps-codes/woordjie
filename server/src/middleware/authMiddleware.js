@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken'
 const publicPaths = ['/word']
 
 function authMiddleware(req, res, next){
-    if(publicPaths.includes(req.path)){
+    if(publicPaths.includes(req.path) || req.path.startsWith('/check/')){
         return next();
     }
     const token = req.headers['authorization']
