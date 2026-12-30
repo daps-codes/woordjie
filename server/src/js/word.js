@@ -1,18 +1,28 @@
 import { createRequire } from 'node:module'
 
+const api = process.env.WORD_API_URL || 'http://localhost:3001'
 const english = createRequire(import.meta.url)('an-array-of-english-words')
+const valid = new Set(english.filter((word) => word.length === 6).map((word) => word.toUpperCase()))
+let loaded = false
 
-// Possible words of the day: South African words and slang. Add your own (6 letters).
-export const answers = `
-ATCHAR BAKKIE BOETIE BOKKIE DASSIE FYNBOS GATSBY HADEDA HOWZIT INDABA
-JOLLER KOPPIE KRAALS KWAITO LAANIE LAPPIE LEKKER MAHEWU MEALIE MIELIE
-MOGODU MZANSI PADKOS POTJIE ROBOTS SKOLLY SPRUIT TAKKIE TOPPIE TSOTSI UBUNTU
-`.trim().split(/\s+/)
+async function getJson(path){
+    const response = await fetch(`${api}${path}`)
+    if(!response.ok) throw new Error(`Word API status: ${response.status}`)
+    return response.json()
+}
 
-// Accepted guesses: any 6-letter English word, plus the list above
-const valid = new Set([
-    ...english.filter((word) => word.length === 6).map((word) => word.toUpperCase()),
-    ...answers
-])
+// { word, definition } for the given date
+export const getWord = (date) => getJson(`/api/word?date=${date}`)
 
-export const isValidWord = (word) => valid.has(word.toUpperCase())
+// English words, plus everything the word API knows
+export async function isValidWord(word){
+    if(!loaded){
+        try{
+            for(const entry of await getJson('/api/words')) valid.add(entry)
+            loaded = true
+        }catch(error){
+            console.error(error.message)
+        }
+    }
+    return valid.has(word.toUpperCase())
+}
