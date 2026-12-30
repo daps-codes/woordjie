@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { server_url } from '../js/config.js';
 import { useLocation, Link } from 'react-router-dom';
 import { saveResult } from '../js/streak.js';
 import { useAuth } from '../auth/auth.js';
@@ -10,6 +11,16 @@ function Result(){
     const congrats = "Congratulations! You win. The Word of the Day is";
     const lossMsg = "Unfortunately you lost. The Word of the Day is";
     const { token, refreshUser } = useAuth()
+
+    const [definition, setDefinition] = useState('')
+
+    useEffect(()=>{
+        fetch(`${server_url}/data/word`)
+            .then((response) => response.ok ? response.json() : null)
+            // skip it if the word has changed since this game
+            .then((result) => { if(result?.word === wordOfTheDay) setDefinition(result.definition) })
+            .catch((error) => console.error(error))
+    }, [wordOfTheDay])
 
     useEffect(()=>{
         localStorage.setItem('won', won);
@@ -32,6 +43,10 @@ function Result(){
             <div id='result-grid'></div>
             <p> Score: {round}/5</p>
             <p>{won == true ? congrats : lossMsg} {wordOfTheDay}</p>
+            {definition && <>
+                <p>{definition}</p>
+                <p><small>Definitions from <a href={`https://en.wiktionary.org/wiki/${wordOfTheDay.toLowerCase()}`} target="_blank" rel="noreferrer">Wiktionary</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>)</small></p>
+            </>}
             <Link className='button' to={token ? "/" : "/bye"}>Continue</Link>
         </div>
     )
