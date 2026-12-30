@@ -24,16 +24,16 @@ ul, li{ list-style: none; }
 
 /* Cards and buttons */
 .container{
-  width: min(36rem, 100% - 2rem); padding: clamp(1.25rem, 5vw, 3rem);
+  width: calc(100% - 1.5rem); padding: 1.25rem;
   background: var(--mint); border-radius: 24px;
   display: flex; flex-direction: column; gap: 1rem;
 }
 .button{
-  width: 20em; max-width: 100%; padding: .8em 1.6em; text-align: center; text-decoration: none;
+  width: 100%; max-width: 20rem; min-height: 44px; align-self: center; padding: .8em 1.6em; text-align: center; text-decoration: none;
   background: var(--gold); color: var(--ink); font-weight: 800;
   border: none; border-radius: var(--radius); cursor: pointer;
 }
-.button:hover{ filter: brightness(1.08); }
+@media (hover: hover){ .button:hover, .key:hover{ filter: brightness(1.08); } }
 .button:has(> a){ padding: 0; }
 .button > a{ display: block; padding: .8em 1.6em; color: var(--ink); text-decoration: none; }
 #begin .button-container{ display: flex; gap: 1rem; }
@@ -57,7 +57,7 @@ ul > li:nth-child(3){ background: var(--green); }
 .tile.filled{ border-color: var(--ink); }
 .message{ min-height: 1.5em; font-weight: 600; }
 .keyboard{ width: min(100%, 32rem); display: flex; flex-direction: column; gap: .4rem; }
-.key-row{ display: flex; justify-content: center; gap: .3rem; }
+.key-row{ display: flex; justify-content: center; gap: .25rem; }
 .key{
   flex: 1; min-width: 0; height: 3.25rem; font-weight: 800; cursor: pointer; touch-action: manipulation;
   background: var(--white); border: 1px solid var(--line); border-radius: 6px;
@@ -142,3 +142,28 @@ a.button{ display: inline-block; }
 @media (prefers-reduced-motion: reduce){ *{ animation: none !important; transition: none !important; } }
 
 .home-link{ align-self: flex-start; padding: .25rem .5rem; }
+
+/* Phones: comfortable touch targets and a compact game screen */
+#navbar button{ min-height: 44px; }
+.home-link{ display: inline-flex; align-items: center; min-height: 44px; }
+#game{ gap: .5rem; padding-block: .5rem; }
+#game h1{ font-size: 1.5rem; }
+#navbar h1{ font-size: 1.5rem; }
+@media (max-height: 700px){ #game > p{ display: none; } }
+
+/* Tablets and up */
+@media (min-width: 600px){
+  .container{ width: min(36rem, 100% - 2rem); padding: 3rem; }
+  #game{ gap: 1rem; padding: 1rem; }
+  #game h1, #navbar h1{ font-size: 2rem; }
+  .key-row{ gap: .35rem; }
+  #navbar{ padding-inline: 2rem; }
+}
+
+/* Long names are trimmed rather than wrapping the navbar */
+#navbar{ flex-wrap: nowrap; }
+#navbar .right{ min-width: 0; }
+#navbar .right p{ white-space: nowrap; }
+#navbar .right p:first-child{ overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#navbar button{ white-space: nowrap; }
+#navbar a, #navbar .profile-picture{ flex-shrink: 0; }
