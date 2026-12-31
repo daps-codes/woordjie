@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Row from './Row.jsx'
 import Keyboard from './Keyboard.jsx'
+import Hint from './Hint.jsx'
 import { checkWord } from '../js/check.js'
 import { scoreGuess } from '../js/score.js'
 import { loadGuesses, saveGuess } from '../js/progress.js'
@@ -35,6 +36,9 @@ function Grid({ height, width, wotd, onRoundEnd }){
         setTimeout(() => setShake(false), 500)
         setMessage(text)
     }
+
+    // a nudge when only the final guess is left
+    const lastChance = guesses.length === height - 1 && !over && revealing === null
 
     const press = async (key) => {
         if(over || revealing !== null || checking) return
@@ -89,6 +93,7 @@ function Grid({ height, width, wotd, onRoundEnd }){
 
     return (
         <>
+            {lastChance && <Hint word={wotd} />}
             <div className="board">
                 {Array.from({ length: height }, (_, i) => (
                     <Row key={i} width={width}

@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken'
 
-const publicPaths = ['/word']
+const publicPaths = ['/word', '/hint']
 
 function authMiddleware(req, res, next){
     if(publicPaths.includes(req.path) || req.path.startsWith('/check/')){

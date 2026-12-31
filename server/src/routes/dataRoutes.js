@@ -1,6 +1,7 @@
 import express from "express"
 import { getWord, isValidWord } from '../js/word.js'
 import { get, run } from "../db.js";
+import { getHint } from '../js/hint.js'
 import { day, currentStreak } from '../js/streak.js'
 const router = express.Router()
 
@@ -21,6 +22,17 @@ router.get('/word', async (req, res) => {
     }catch(error){
         console.error(error.message)
         res.status(503).json({ message: "Word unavailable" })
+    }
+})
+
+// A nudge for today's word
+router.get('/hint', async (req, res) => {
+    try{
+        const { word, definition } = await todaysWord()
+        res.json({ hint: await getHint(word, definition) })
+    }catch(error){
+        console.error(error.message)
+        res.status(503).json({ message: "Hint unavailable" })
     }
 })
 
