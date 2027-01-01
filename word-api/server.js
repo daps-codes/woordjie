@@ -14,7 +14,7 @@ app.get('/api/word', (req, res) => {
     const dayNumber = Math.floor(Date.parse(date) / 86_400_000)
     if(Number.isNaN(dayNumber)) return res.status(400).json({ error: 'Use date=YYYY-MM-DD' })
 
-    res.json({ ...words[dayNumber % words.length], source: 'Wiktionary (CC BY-SA 4.0)' })
+    res.json({ ...words[dayNumber % words.length] })
 })
 
 app.get('/api/words', (req, res) => res.json(words.map((entry) => entry.word)))

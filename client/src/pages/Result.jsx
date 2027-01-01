@@ -49,7 +49,6 @@ function ResultView(){
             <p>{won == true ? congrats : lossMsg} {wordOfTheDay}</p>
             {definition && <>
                 <p>{definition}</p>
-                <p><small>Definitions from <a href={`https://en.wiktionary.org/wiki/${wordOfTheDay.toLowerCase()}`} target="_blank" rel="noreferrer">Wiktionary</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>)</small></p>
             </>}
             <ShareButton won={won} rounds={round} date={day} />
             <Link className='button' to={token ? "/" : "/bye"}>Continue</Link>

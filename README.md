@@ -26,22 +26,14 @@ Optional settings: `WORD_API_URL` in `server/.env`, and `VITE_SERVER_URL` in `cl
 
 ## Word list
 
-`word-api/words.json` currently holds 158 words. To rebuild it, set `USER_AGENT` to your app name and contact details, then run `npm run build` in `word-api`.
-
-- Add your own words to `extras.txt`, as `word` or `word: definition`.
-- Exclude words with `blocklist.txt`.
-- Read through `words.json` after every build.
+`word-api/words.json` is a hand-picked list of six-letter words with definitions: slang and everyday words from South Africa's languages. Edit it directly, then restart the word API and the server. Definitions should not contain the word itself.
 
 ## Data
 
-Locally, accounts are stored in `server/woordjie.db`. Delete it, with the server stopped, to start again. When deployed, set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to use Turso.
+Locally, accounts are stored in `server/wordle.db`. Delete it, with the server stopped, to start again. When deployed, set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to use Turso.
 
 ## Known limitations
 
 - The daily answer is visible in the browser's developer tools.
 - The server trusts the client's win or loss, so streaks can be faked.
 - Login has no rate limit.
-
-## Credits
-
-Definitions from [Wiktionary](https://en.wiktionary.org/), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They have been converted to plain text.
