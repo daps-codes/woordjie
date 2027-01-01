@@ -178,3 +178,18 @@ a.button{ display: inline-block; }
 }
 .hint span{ font-weight: 800; font-variant-numeric: tabular-nums; }
 .hint progress{ grid-column: 1 / -1; width: 100%; height: .4rem; accent-color: var(--green); }
+
+/* Brand and finishing touches */
+body{ background: radial-gradient(circle at top, var(--mint), var(--paper) 45%) fixed; }
+.brand{ display: flex; align-items: center; justify-content: center; gap: .5rem; letter-spacing: -.02em; }
+.brand-mark{ display: flex; gap: 3px; }
+.brand-mark i{ width: .55em; height: .55em; border-radius: 3px; background: var(--green-deep); }
+.brand-mark i:nth-child(2){ background: var(--gold); }
+.brand-mark i:nth-child(3){ background: var(--gray); }
+.container{ background: var(--white); border: 1px solid var(--line); box-shadow: 0 12px 32px rgb(29 43 28 / .1); }
+#homepage #body{ background: var(--white); border: 1px solid var(--line); box-shadow: 0 12px 32px rgb(29 43 28 / .1); }
+.button, .key{ transition: transform .1s; }
+.button:active:not(:disabled), .key:active{ transform: scale(.96); }
+.button.secondary{ border: 2px solid var(--gold); }
+.tile.filled{ animation: pop .12s; }
+@keyframes pop{ 50%{ transform: scale(1.08); } }

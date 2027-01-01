@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ShareButton from '../components/ShareButton.jsx';
 import { server_url } from '../js/config.js';
 import { useLocation, Link } from 'react-router-dom';
 import { saveResult } from '../js/streak.js';
@@ -47,6 +48,7 @@ function Result(){
                 <p>{definition}</p>
                 <p><small>Definitions from <a href={`https://en.wiktionary.org/wiki/${wordOfTheDay.toLowerCase()}`} target="_blank" rel="noreferrer">Wiktionary</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>)</small></p>
             </>}
+            <ShareButton won={won} rounds={round} date={day} />
             <Link className='button' to={token ? "/" : "/bye"}>Continue</Link>
         </div>
     )

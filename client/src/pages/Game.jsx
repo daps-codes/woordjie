@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link } from 'react-router-dom';
 import { getWord } from '../js/word.js';
 import { today } from '../js/streak.js';
+import Brand from '../components/Brand.jsx';
 import Grid from '../components/Grid.jsx';
 
 function Game(){
@@ -70,7 +71,7 @@ function Game(){
 
     if(played) return (
         <div id="game">
-            <h1>Wordle</h1>
+            <Brand />
             <p>You've already played today. Come back tomorrow!</p>
             <Link to="/">Home</Link>
         </div>
@@ -79,8 +80,8 @@ function Game(){
     return (
         <div id="game">
             <Link className="home-link" to="/">Home</Link>
-            <h1>Wordle</h1>
-            <p>Good luck. Happy Guessing below!</p>
+            <Brand />
+            <p>Six guesses. Sterkte!</p>
             <div id="grid">
                 {word
                     ? <Grid onRoundEnd={redir} height={6} width={6} wotd={word}/>

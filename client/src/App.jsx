@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { useAuth } from './auth/auth.js'
 import { today } from './js/streak.js'
 import './App.css'
+import Brand from './components/Brand.jsx'
+import ShareButton from './components/ShareButton.jsx'
 
 const default_pic = '/default-avatar.svg'
 
@@ -26,7 +28,8 @@ function App(){
         <div id="homepage" >
 
             {!token && <div className='container'>
-            <h1>Welcome to Wordle!</h1>
+            <Brand />
+            <p>Lekker letters, one South African word a day.</p>
             <p>The rules are simple. Guess the 6 letter South African word of the day. You have six guesses. After each round, each letter of your guess is assigned a colour:
             </p>
             <ul>
@@ -45,7 +48,7 @@ function App(){
                 <div id ="loggedIn">
                     <div id="navbar">
                         <div className='left'>
-                            <h1>Wordle</h1>
+                            <Brand />
                         </div>
 
                         <div className='right'>
@@ -69,6 +72,7 @@ function App(){
                             <p>{`Score: ${round}/6`}</p>
                             <p>Word Of The Day is</p>
                             <p>{wotd}</p>
+                            <ShareButton won={localStorage.getItem('won') === 'true'} rounds={round} date={today()} />
                         </> : <>
                             <p>You haven't played today.</p>
                             <Link to="/game">Play today's word</Link>

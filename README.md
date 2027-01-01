@@ -1,4 +1,4 @@
-# South African Wordle
+# Woordjie
 
 Guess the six-letter South African word of the day in six tries. Includes accounts, daily streaks and profile pictures.
 
