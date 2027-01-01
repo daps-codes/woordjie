@@ -30,3 +30,8 @@ await run(`ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT 0`).catch((erro
 // usernames are unique whatever the capitals; skipped if old accounts already clash
 await run(`CREATE UNIQUE INDEX IF NOT EXISTS users_name ON users(lower(name))`)
     .catch((error) => console.warn('Duplicate usernames exist:', error.message))
+
+// the coloured squares of each game, for the history page
+await run(`ALTER TABLE games ADD COLUMN pattern TEXT`).catch((error) => {
+    if(!String(error.message).includes('duplicate column')) throw error
+})

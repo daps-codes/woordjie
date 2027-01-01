@@ -26,8 +26,10 @@ router.post('/', async (req, res) => {
     const today = await get(`SELECT wotd FROM wotd WHERE day = ?`, day())
     if(!today) return res.sendStatus(409)
 
-    await run(`INSERT OR IGNORE INTO games(day, player, guest, word, won, rounds, hinted) VALUES(?,?,?,?,?,?,?)`,
-        day(), who.player, who.guest, today.wotd, Number(won), rounds, Number(hinted === true))
+    const pattern = /^[012]{6}(,[012]{6}){0,5}$/.test(req.body.pattern) ? req.body.pattern : null
+
+    await run(`INSERT OR IGNORE INTO games(day, player, guest, word, won, rounds, hinted, pattern) VALUES(?,?,?,?,?,?,?,?)`,
+        day(), who.player, who.guest, today.wotd, Number(won), rounds, Number(hinted === true), pattern)
     res.sendStatus(204)
 })
 

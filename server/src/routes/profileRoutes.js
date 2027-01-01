@@ -1,6 +1,6 @@
 import express from 'express';
 import bcrypt from 'bcryptjs'
-import { get, run } from '../db.js';
+import { get, all, run } from '../db.js';
 import { usernameRule, usernameHelp, usernameTaken, deleteAccount } from '../js/accounts.js'
 import { v2 as cloudinary } from 'cloudinary'
 import { day, currentStreak } from '../js/streak.js'
@@ -23,6 +23,12 @@ router.get('/', async (req, res) => {
     delete user.password
     const row = await get(`SELECT * FROM streaks WHERE user_id = ?`, req.userId)
     res.json({ ...user, streak: currentStreak(row), playedToday: row.last_played_day === day() })
+})
+
+// past results, newest first
+router.get('/history', async (req, res) => {
+    res.json(await all(`SELECT day, word, won, rounds, pattern FROM games WHERE player = ? ORDER BY day DESC LIMIT 100`,
+        `u:${req.userId}`))
 })
 
 // update a user profile

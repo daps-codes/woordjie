@@ -10,11 +10,15 @@ export async function recordGame({ won, rounds }){
     }
     const hint = JSON.parse(localStorage.getItem('hint'))
 
+    const digits = { 'var(--miss)': 0, 'var(--near)': 1, 'var(--hit)': 2 }
+    const pattern = Array.from({ length: rounds }, (_, i) =>
+        (JSON.parse(localStorage.getItem(`Outcome-${i}`)) ?? []).map((colour) => digits[colour]).join('')).join(',')
+
     try{
         await fetch(`${server_url}/games`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': localStorage.getItem('token') ?? '' },
-            body: JSON.stringify({ won, rounds, guestId, hinted: hint?.day === today() })
+            body: JSON.stringify({ won, rounds, pattern, guestId, hinted: hint?.day === today() })
         })
     }catch(error){
         console.error(error)

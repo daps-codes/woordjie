@@ -11,6 +11,7 @@ import Profile from './pages/profile.jsx'
 import EditProfile from './pages/EditProfile.jsx'
 import Admin from './pages/Admin.jsx'
 import Privacy from './pages/Privacy.jsx'
+import History from './pages/History.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 import AuthProvider from './auth/AuthProvider.jsx'
@@ -29,6 +30,7 @@ const router = createBrowserRouter([
     { path: "/edit-profile", element: <RequireAuth><EditProfile /></RequireAuth> },
     { path: "/admin", element: <RequireAuth><Admin /></RequireAuth> },
     { path: "/privacy", element: <Privacy /> },
+    { path: "/history", element: <RequireAuth><History /></RequireAuth> },
     { path: "*", element: <NotFound /> }
 ])
 

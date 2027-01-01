@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useAuth } from './auth/auth.js'
 import { today } from './js/streak.js'
 import './App.css'
+import FireIcon from './components/FireIcon.jsx'
 import Brand from './components/Brand.jsx'
 import ShareButton from './components/ShareButton.jsx'
 
@@ -54,7 +55,8 @@ function App(){
                         <div className='right'>
                             <p>{user.name}</p>
                             <Link to={'/profile'}><img className='profile-picture' src={user.profile_pic_url || default_pic} alt="Profile"></img></Link>
-                            <p>{`🔥 ${user.streak}`}</p>
+                            <p className="streak" aria-label={`Streak: ${user.streak}`}><FireIcon />{user.streak}</p>
+                            {Boolean(user.is_admin) && <Link className="admin-link" to="/admin">Admin</Link>}
                             <button type="button" onClick={logout}>Log Out</button>
                         </div>
                     </div>
@@ -77,6 +79,7 @@ function App(){
                             <p>You haven't played today.</p>
                             <Link to="/game">Play today's word</Link>
                         </>}
+                        <Link to="/history">Past results</Link>
                     </div>
                 </div>
             }

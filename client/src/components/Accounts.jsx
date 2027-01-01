@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
+import ConfirmModal from './ConfirmModal.jsx'
 import { server_url } from '../js/config.js'
 
 const request = (path, method = 'GET', body) => fetch(`${server_url}/admin/users${path}`, {
@@ -11,6 +12,7 @@ function Accounts(){
     const [users, setUsers] = useState([])
     const [search, setSearch] = useState('')
     const [message, setMessage] = useState('')
+    const [deleting, setDeleting] = useState(null)
 
     const load = useCallback(async () => {
         try{
@@ -29,10 +31,6 @@ function Accounts(){
         const response = await request(path, method, body).catch(() => null)
         if(!response?.ok) setMessage("That didn't work. Try again.")
         load()
-    }
-
-    const remove = (user) => {
-        if(window.confirm(`Permanently delete ${user.name}? This can't be undone.`)) act(`/${user.id}`, 'DELETE')
     }
 
     return (
@@ -55,13 +53,17 @@ function Accounts(){
                                     <button onClick={() => act(`/${user.id}`, 'PUT', { suspended: !user.suspended })}>
                                         {user.suspended ? 'Restore' : 'Suspend'}
                                     </button>
-                                    <button onClick={() => remove(user)}>Delete</button>
+                                    <button onClick={() => setDeleting(user)}>Delete</button>
                                 </>}</td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
+            {deleting && <ConfirmModal title="Delete account?" confirmLabel="Delete"
+                message={`${deleting.name} (${deleting.email}) and all their results will be removed. This can't be undone.`}
+                onCancel={() => setDeleting(null)}
+                onConfirm={() => { act(`/${deleting.id}`, 'DELETE'); setDeleting(null) }} />}
         </section>
     )
 }
