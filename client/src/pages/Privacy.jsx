@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 // Fill these in before publishing
 const OWNER = 'Oladapo Jaiyeola'
 const ADDRESS = 'Johannesburg 2092 SOUTH AFRICA'
-const CONTACT = 'oladapojaiyeola@gmail.com'
+const CONTACT = 
+'oladapojaiyeola616@gmail.com'
 const HOSTED_IN = 'The United States and India'
 const UPDATED = '1 January 2027'
 
