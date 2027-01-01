@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 // Replace with an address you check
-const CONTACT = 'your-email@example.com'
+const CONTACT = 'oladapojaiyeola@gmail.com'
 
 function Privacy(){
     return (
@@ -15,7 +15,7 @@ function Privacy(){
             <h3>Who helps us run it</h3>
             <p>Render (hosting), Turso (database), Cloudinary (pictures), and Google Fonts and Font Awesome (which receive your IP address when pages load). Google Gemini writes hints from the word alone and receives nothing about you.</p>
             <h3>Your choices</h3>
-            <p>Account data is kept until you delete your account, which you can do from Edit profile. To ask for a copy or a correction, email {CONTACT}. You can also complain to the UK Information Commissioner's Office.</p>
+            <p>Account data is kept until you delete your account, which you can do from Edit profile. To ask for a copy or a correction, email {CONTACT}.</p>
             <Link to="/">Home</Link>
         </main>
     )
