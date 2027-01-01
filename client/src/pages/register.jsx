@@ -23,6 +23,7 @@ function Register(){
             // the server answers 503 when the email is taken
             if(response.status === 503) return setMessage("That email may already be registered. Try logging in.")
             if(response.status === 400) return setMessage((await response.json()).message)
+            if(response.status === 429) return setMessage((await response.json()).message)
             if(!response.ok) throw new Error(`Response status: ${response.status}`)
 
             navigate('/login', {state: {message: "Account created. Log in below."} });
@@ -49,6 +50,7 @@ function Register(){
                 </label>
                 <p role="alert">{message}</p>
                 <button className="button" disabled={busy}>{busy ? 'Registering...' : 'Register'}</button>
+                <p><small>There's no password reset yet, so keep yours safe. See our <Link to="/privacy">privacy notice</Link>.</small></p>
                 <p>Already a user? <Link to="/login">Log in</Link></p>
             </form>
         </div>

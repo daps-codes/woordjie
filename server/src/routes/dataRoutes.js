@@ -45,6 +45,7 @@ router.get('/check/:guess', async (req, res) => {
 router.put('/update-streak', async (req, res) => {
     const won = req.body.won === true || req.body.won === 'true'
     const row = await get(`SELECT * FROM streaks WHERE user_id = ?`, req.userId)
+    if(!row) return res.sendStatus(401) // account no longer exists
 
     if(row.last_played_day === day()){
         return res.json({ streak: currentStreak(row) })

@@ -6,7 +6,7 @@ import { get, run } from '../db.js'
 const router = express.Router()
 
 const text = (value) => typeof value === 'string' ? value.trim() : ''
-const createToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '24h' })
+const createToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '30d' })
 
 router.post('/register', async (req, res) =>{
     const name = text(req.body?.name)

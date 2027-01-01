@@ -1,4 +1,5 @@
 import express from 'express';
+import bcrypt from 'bcryptjs'
 import { get, run } from '../db.js';
 import { v2 as cloudinary } from 'cloudinary'
 import { day, currentStreak } from '../js/streak.js'
@@ -40,10 +41,20 @@ router.put('/', async (req, res) => {
     }
 })
 
-//"Delete" the logged-in user's own profile
-router.put('/delete', async (req, res) => {
-    await run(`UPDATE users SET isDeleted = 1 WHERE id = ?`, req.userId)
-    res.json({message: "Profile deleted."})
+// Permanently delete the logged-in user's account, after checking their password
+router.delete('/', async (req, res) => {
+    const user = await get(`SELECT password, profile_pic_url FROM users WHERE id = ?`, req.userId)
+    if(!user) return res.sendStatus(401)
+    if(!bcrypt.compareSync(String(req.body?.password ?? ''), user.password)) return res.sendStatus(403)
+
+    // the Cloudinary ID is the file name without its extension
+    const picture = user.profile_pic_url?.match(/\/upload\/(?:v\d+\/)?(.+)\.\w+$/)?.[1]
+    if(picture) await cloudinary.uploader.destroy(picture, { invalidate: true })
+
+    await run(`DELETE FROM games WHERE player = ?`, `u:${req.userId}`)
+    await run(`DELETE FROM streaks WHERE user_id = ?`, req.userId)
+    await run(`DELETE FROM users WHERE id = ?`, req.userId)
+    res.json({ message: "Account deleted." })
 })
 
 export default router

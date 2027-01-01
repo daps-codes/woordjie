@@ -204,3 +204,9 @@ body{ background: radial-gradient(circle at top, var(--mint), var(--paper) 45%) 
 .admin th, .admin td{ text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); }
 .bar{ display: grid; grid-template-columns: 1.5rem 1fr 3rem; gap: .5rem; align-items: center; }
 .bar progress{ width: 100%; accent-color: var(--green-deep); }
+
+/* Account deletion and privacy */
+details.container summary{ cursor: pointer; font-weight: 600; }
+details.container .form{ margin-top: 1rem; }
+.button.danger{ background: #a32020; color: var(--white); }
+.container.privacy{ text-align: left; }

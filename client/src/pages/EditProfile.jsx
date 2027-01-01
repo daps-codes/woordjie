@@ -1,6 +1,7 @@
 import { server_url } from '../js/config.js'
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import DeleteAccount from "../components/DeleteAccount.jsx";
 import { useAuth } from "../auth/auth.js";
 
 const default_pic = '/default-avatar.svg'
@@ -60,6 +61,7 @@ function EditProfile(){
     }
 
     return (
+        <>
         <form onSubmit={handleSubmit} id="edit-profile">
             <button type="button" className="button" onClick={() => navigate('/profile')}>Back</button>
 
@@ -83,6 +85,8 @@ function EditProfile(){
             <p id="status" style={{ color: status.colour }}>{status.text}</p>
             <button className="button edit-btn" id="editBtn">Save Changes</button>
         </form>
+        <DeleteAccount />
+        </>
     )
 }
 

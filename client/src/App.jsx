@@ -41,7 +41,7 @@ function App(){
             <button className="button">
                 <Link to="/begin">Continue</Link>
             </button>
-            <p><Link to="/login">Log In</Link></p>
+            <p><Link to="/login">Log In</Link> · <Link to="/privacy">Privacy</Link></p>
             </div>}
 
             {token &&
