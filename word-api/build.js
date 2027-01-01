@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 // Wikimedia asks for a User-Agent with a way to contact you
-const headers = { 'User-Agent': process.env.USER_AGENT || 'sa-wordle/1.0 (add your email or repo URL)' }
+const headers = { 'User-Agent': process.env.USER_AGENT || 'woordjie/1.0 (add your email or repo URL)' }
 const isWord = (w) => /^[a-z]{6}$/.test(w) // lowercase only, which skips names
 const offensive = /offensive|derogatory|slur|vulgar|pejorative/i
 const pause = () => new Promise((r) => setTimeout(r, 250))

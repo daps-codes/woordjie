@@ -2,7 +2,7 @@ import { createClient } from '@libsql/client'
 
 // Turso when deployed, a local SQLite file otherwise
 const client = createClient({
-    url: process.env.TURSO_DATABASE_URL || 'file:wordle.db',
+    url: process.env.TURSO_DATABASE_URL || 'file:woordjie.db',
     authToken: process.env.TURSO_AUTH_TOKEN
 })
 

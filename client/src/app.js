@@ -71,7 +71,7 @@ async function main(){
 }
 
 function bye(){
-    let goodBye = "Thanks for playing Wordle. Goodbye.\n";
+    let goodBye = "Thanks for playing. Goodbye.\n";
     console.log(goodBye);
 }
 
