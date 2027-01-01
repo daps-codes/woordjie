@@ -3,6 +3,9 @@ import express from 'express'
 import authRoutes from './routes/authRoutes.js'
 import profileRoutes from './routes/profileRoutes.js'
 import dataRoutes from './routes/dataRoutes.js'
+import gameRoutes from './routes/gameRoutes.js'
+import adminRoutes from './routes/adminRoutes.js'
+import requireAdmin from './middleware/requireAdmin.js'
 import authMiddleware from './middleware/authMiddleware.js'
 
 if(!process.env.JWT_SECRET){
@@ -19,6 +22,8 @@ app.use(express.json({limit: '10mb'}))
 
 // Routes
 app.use('/auth', authRoutes)
+app.use('/games', gameRoutes)
+app.use('/admin', authMiddleware, requireAdmin, adminRoutes)
 app.use('/profile', authMiddleware, profileRoutes)
 app.use('/data', authMiddleware, dataRoutes)
 

@@ -193,3 +193,14 @@ body{ background: radial-gradient(circle at top, var(--mint), var(--paper) 45%) 
 .button.secondary{ border: 2px solid var(--gold); }
 .tile.filled{ animation: pop .12s; }
 @keyframes pop{ 50%{ transform: scale(1.08); } }
+
+/* Admin dashboard */
+.admin{ width: min(48rem, 100% - 1.5rem); margin: 1rem 0; display: flex; flex-direction: column; gap: 1.5rem; }
+.cards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
+.cards div, .admin section{ background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
+.cards strong{ display: block; font-size: 1.75rem; }
+.table-scroll{ overflow-x: auto; }
+.admin table{ width: 100%; border-collapse: collapse; }
+.admin th, .admin td{ text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); }
+.bar{ display: grid; grid-template-columns: 1.5rem 1fr 3rem; gap: .5rem; align-items: center; }
+.bar progress{ width: 100%; accent-color: var(--green-deep); }

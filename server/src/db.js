@@ -2,7 +2,7 @@ import { createClient } from '@libsql/client'
 
 // Turso when deployed, a local SQLite file otherwise
 const client = createClient({
-    url: process.env.TURSO_DATABASE_URL || 'file:woordjie.db',
+    url: process.env.TURSO_DATABASE_URL || 'file:wordle.db',
     authToken: process.env.TURSO_AUTH_TOKEN
 })
 
@@ -17,3 +17,12 @@ await client.batch([
         last_played_day TEXT DEFAULT '', streak INTEGER DEFAULT 0)`,
     `CREATE TABLE IF NOT EXISTS wotd(id INTEGER PRIMARY KEY AUTOINCREMENT, wotd TEXT UNIQUE, definition TEXT, day TEXT)`
 ], 'write')
+
+// One row per player per day, for the admin dashboard
+await run(`CREATE TABLE IF NOT EXISTS games(day TEXT, player TEXT, guest BOOLEAN, word TEXT,
+    won BOOLEAN, rounds INTEGER, hinted BOOLEAN, PRIMARY KEY(day, player))`)
+
+// adds the column to existing databases; fails harmlessly once it's there
+await run(`ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT 0`).catch((error) => {
+    if(!String(error.message).includes('duplicate column')) throw error
+})

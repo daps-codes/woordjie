@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import ShareButton from '../components/ShareButton.jsx';
+import { today } from '../js/streak.js';
 import { server_url } from '../js/config.js';
 import { useLocation, Link } from 'react-router-dom';
+import { recordGame } from '../js/record.js';
 import { saveResult } from '../js/streak.js';
 import { useAuth } from '../auth/auth.js';
 
@@ -29,6 +31,7 @@ function Result(){
         localStorage.setItem('wotd', wordOfTheDay);
         localStorage.setItem('playedDay', day);
         saveResult().then(refreshUser);
+        if(day === today()) recordGame({ won, rounds: round });
 
         const resultGrid = document.getElementById('result-grid');
         
