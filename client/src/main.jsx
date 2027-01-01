@@ -28,7 +28,7 @@ const router = createBrowserRouter([
     { path: "/login", element: <GuestOnly><Login /></GuestOnly> },
     { path: "/profile", element: <RequireAuth><Profile /></RequireAuth> },
     { path: "/edit-profile", element: <RequireAuth><EditProfile /></RequireAuth> },
-    { path: "/admin", element: <RequireAuth><Admin /></RequireAuth> },
+    { path: "/dashboard", element: <RequireAuth><Admin /></RequireAuth> },
     { path: "/privacy", element: <Privacy /> },
     { path: "/history", element: <RequireAuth><History /></RequireAuth> },
     { path: "*", element: <NotFound /> }

@@ -116,10 +116,6 @@ ul > li:nth-child(3){ background: var(--green); }
 /* Home */
 #homepage{ width: 100%; display: flex; flex-direction: column; align-items: center; }
 #loggedIn{ width: 100%; min-height: 100dvh; }
-#navbar{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .75rem 1rem; background: var(--green); }
-#navbar .right, #navbar .left{ display: flex; align-items: center; gap: .75rem; }
-#navbar .profile-picture{ display: block; width: 44px; height: 44px; object-fit: cover; }
-#navbar button{ padding: .4em .9em; background: var(--white); border: none; border-radius: var(--radius); font-weight: 600; cursor: pointer; }
 #homepage #body{ display: flex; flex-direction: column; align-items: center; gap: .75rem; padding: 2rem 1rem; font-size: 1.5rem; text-align: center; }
 
 /* Page layouts */
@@ -151,11 +147,9 @@ a.button{ display: inline-block; }
 .home-link{ align-self: flex-start; padding: .25rem .5rem; }
 
 /* Phones: comfortable touch targets and a compact game screen */
-#navbar button{ min-height: 44px; }
 .home-link{ display: inline-flex; align-items: center; min-height: 44px; }
 #game{ gap: .5rem; padding-block: .5rem; }
 #game h1{ font-size: 1.5rem; }
-#navbar h1{ font-size: 1.5rem; }
 @media (max-height: 700px){ #game > p{ display: none; } }
 
 /* Tablets and up */
@@ -164,16 +158,9 @@ a.button{ display: inline-block; }
   #game{ gap: 1rem; padding: 1rem; }
   #game h1, #navbar h1{ font-size: 2rem; }
   .key-row{ gap: .35rem; }
-  #navbar{ padding-inline: 2rem; }
 }
 
 /* Long names are trimmed rather than wrapping the navbar */
-#navbar{ flex-wrap: nowrap; }
-#navbar .right{ min-width: 0; }
-#navbar .right p{ white-space: nowrap; }
-#navbar .right p:first-child{ overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-#navbar button{ white-space: nowrap; }
-#navbar a, #navbar .profile-picture{ flex-shrink: 0; }
 
 /* Hint pop-up */
 .hint{
@@ -223,7 +210,6 @@ body::before{
   content: ""; position: fixed; z-index: 20; inset: 0 0 auto; height: 6px;
   background: linear-gradient(90deg, var(--red) 0 30%, var(--white) 30% 33%, var(--green) 33% 67%, var(--white) 67% 70%, var(--blue) 70%);
 }
-#navbar{ padding-top: 1rem; color: var(--white); border-bottom: 4px solid var(--gold); }
 ul > li:nth-child(1){ background: var(--miss); }
 ul > li:nth-child(2){ background: var(--near); color: var(--white); }
 ul > li:nth-child(3){ background: var(--hit); }
@@ -237,14 +223,7 @@ ul > li:nth-child(3){ background: var(--hit); }
 .admin td button{ margin-right: .25rem; padding: .35em .7em; cursor: pointer; }
 
 /* Navbar: two rows on phones, one row from 600px */
-#navbar{ flex-wrap: wrap; }
-#navbar .right{ width: 100%; justify-content: flex-end; flex-wrap: wrap; }
-#navbar .right p:first-child{ flex: 1; text-align: left; }
-#navbar button, #navbar .admin-link{ color: var(--ink); background: var(--white); }
-#navbar .admin-link{ display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9em; border-radius: var(--radius); text-decoration: none; }
 @media (min-width: 600px){
-  #navbar{ flex-wrap: nowrap; }
-  #navbar .right{ width: auto; flex-wrap: nowrap; }
 }
 .streak{ display: inline-flex; align-items: center; gap: .2rem; }
 .fire{ width: 1.25em; height: 1.25em; }
@@ -262,6 +241,37 @@ ul > li:nth-child(3){ background: var(--hit); }
 .mini i{ width: .8rem; height: .8rem; border-radius: 2px; }
 
 /* username gets its own line on phones; keep the first logo tile visible on green */
-#navbar .right p:first-child{ flex: 1 0 100%; text-align: right; }
-#navbar .brand-mark i:first-child{ background: var(--white); }
 @media (min-width: 600px){ #navbar .right p:first-child{ flex: 0 1 auto; } }
+
+/* Top bar: burger menu on phones, links in a row from 700px */
+.topbar{
+  position: relative; display: flex; align-items: center; gap: .75rem; padding: 1rem 1rem .6rem;
+  background: var(--green); color: var(--white); border-bottom: 4px solid var(--gold);
+}
+.topbar .brand{ font-size: 1.4rem; margin-right: auto; }
+.topbar .brand-mark i:first-child{ background: var(--white); }
+.burger{
+  width: 44px; height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  background: transparent; border: 2px solid var(--white); border-radius: var(--radius); cursor: pointer;
+}
+.burger span{ width: 20px; height: 2px; background: var(--white); }
+.topbar :focus-visible{ outline-color: var(--gold); }
+.menu{
+  display: none; position: absolute; z-index: 15; top: calc(100% + 4px); left: 0; right: 0;
+  flex-direction: column; padding: .5rem 1rem; background: var(--white); box-shadow: 0 12px 24px rgb(0 0 0 / .18);
+}
+.menu.open{ display: flex; }
+.menu a, .menu button{
+  display: flex; align-items: center; gap: .6rem; min-height: 48px; color: var(--ink); text-decoration: none;
+  background: none; border: none; font-weight: 600; cursor: pointer; text-align: left;
+}
+.menu :focus-visible{ outline-color: var(--green); }
+.menu img{ width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.menu-profile span{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 700px){
+  .topbar{ padding-inline: 2rem; }
+  .burger{ display: none; }
+  .menu{ display: flex; position: static; flex-direction: row; align-items: center; gap: 1.25rem; padding: 0; background: none; box-shadow: none; }
+  .menu a, .menu button{ color: var(--white); min-height: 44px; }
+  .menu :focus-visible{ outline-color: var(--gold); }
+}

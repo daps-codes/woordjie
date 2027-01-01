@@ -3,11 +3,10 @@ import { useEffect } from 'react';
 import { useAuth } from './auth/auth.js'
 import { today } from './js/streak.js'
 import './App.css'
-import FireIcon from './components/FireIcon.jsx'
+import Navbar from './components/Navbar.jsx'
 import Brand from './components/Brand.jsx'
 import ShareButton from './components/ShareButton.jsx'
 
-const default_pic = '/default-avatar.svg'
 
 function App(){
     const { token, user, logout, refreshUser } = useAuth();
@@ -47,19 +46,7 @@ function App(){
 
             {token &&
                 <div id ="loggedIn">
-                    <div id="navbar">
-                        <div className='left'>
-                            <Brand />
-                        </div>
-
-                        <div className='right'>
-                            <p>{user.name}</p>
-                            <Link to={'/profile'}><img className='profile-picture' src={user.profile_pic_url || default_pic} alt="Profile"></img></Link>
-                            <p className="streak" aria-label={`Streak: ${user.streak}`}><FireIcon />{user.streak}</p>
-                            {Boolean(user.is_admin) && <Link className="admin-link" to="/admin">Admin</Link>}
-                            <button type="button" onClick={logout}>Log Out</button>
-                        </div>
-                    </div>
+                    <Navbar user={user} onLogout={logout} />
 
                     <div id='body'>
                         {played ? <>
@@ -79,7 +66,6 @@ function App(){
                             <p>You haven't played today.</p>
                             <Link to="/game">Play today's word</Link>
                         </>}
-                        <Link to="/history">Past results</Link>
                     </div>
                 </div>
             }
