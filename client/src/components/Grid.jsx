@@ -6,10 +6,10 @@ import { checkWord } from '../js/check.js'
 import { scoreGuess } from '../js/score.js'
 import { loadGuesses, saveGuess } from '../js/progress.js'
 
-const names = { green: 'green', yellow: 'gold', gray: 'gray' }
+const names = { green: 'hit', yellow: 'near', gray: 'miss' }
 const FLIP = 250 // delay between tiles, ms
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-const rank = { gray: 1, gold: 2, green: 3 }
+const rank = { miss: 1, near: 2, hit: 3 }
 
 function Grid({ height, width, wotd, onRoundEnd }){
     // carry on from where the player left off

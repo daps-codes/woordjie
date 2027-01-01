@@ -2,6 +2,7 @@ import express from "express";
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { get, run } from '../db.js'
+import { usernameRule, usernameHelp, usernameTaken } from '../js/accounts.js'
 
 const router = express.Router()
 
@@ -13,8 +14,14 @@ router.post('/register', async (req, res) =>{
     const email = text(req.body?.email)
     const password = typeof req.body?.password === 'string' ? req.body.password : ''
 
-    if(!name || !/^\S+@\S+\.\S+$/.test(email) || password.length < 8){
-        return res.status(400).json({ message: "Enter a name, a valid email and a password of at least 8 characters." })
+    if(!usernameRule.test(name)){
+        return res.status(400).json({ message: usernameHelp })
+    }
+    if(await usernameTaken(name)){
+        return res.status(409).json({ message: "That username is taken." })
+    }
+    if(!/^\S+@\S+\.\S+$/.test(email) || password.length < 8){
+        return res.status(400).json({ message: "Enter a valid email and a password of at least 8 characters." })
     }
 
     try{

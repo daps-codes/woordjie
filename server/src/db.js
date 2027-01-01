@@ -26,3 +26,7 @@ await run(`CREATE TABLE IF NOT EXISTS games(day TEXT, player TEXT, guest BOOLEAN
 await run(`ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT 0`).catch((error) => {
     if(!String(error.message).includes('duplicate column')) throw error
 })
+
+// usernames are unique whatever the capitals; skipped if old accounts already clash
+await run(`CREATE UNIQUE INDEX IF NOT EXISTS users_name ON users(lower(name))`)
+    .catch((error) => console.warn('Duplicate usernames exist:', error.message))

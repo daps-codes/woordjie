@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
 
-// Fill these in before publishing
+// Details
 const OWNER = 'Oladapo Jaiyeola'
-const ADDRESS = 'Johannesburg 2092 SOUTH AFRICA'
-const CONTACT = 
-'oladapojaiyeola616@gmail.com'
+const ADDRESS = 'Johannesburg, 2092, South Africa'
+const CONTACT = 'oladapojaiyeola616@gmail.com'
 const HOSTED_IN = 'The United States and India'
 const UPDATED = '1 January 2027'
 
@@ -19,16 +18,18 @@ function Privacy(){
             <p>{OWNER}, {ADDRESS}. For privacy questions and requests, contact our Information Officer, {OWNER}, at {CONTACT}.</p>
 
             <h3>What we collect</h3>
-            <p><strong>From you, if you register:</strong> your name, email address, password (stored only in scrambled form) and any profile picture.</p>
+            <p><strong>From you, if you register:</strong> your username, email address, password (stored only in scrambled form) and any profile picture.</p>
             <p><strong>As you use the site:</strong> the date you joined, your streak, and for each finished game the date, word, result, number of guesses and whether a hint appeared. Guests are counted with a random ID. Your IP address is processed to limit abuse and may appear in server logs.</p>
             <p><strong>In your browser:</strong> we use local storage to keep you logged in and save your game. We don't use advertising cookies.</p>
 
             <h3>Why, and whether you have to</h3>
             <p>We use it to run your account and streak, which you ask us to do when you register, and for our legitimate interest in keeping the site secure and understanding how the game is played.</p>
-            <p>Giving us information is voluntary, and no law requires it. You can play without an account. To register you must give a name, email and password. A picture is optional.</p>
+            <p>Giving us information is voluntary, and no law requires it. You can play without an account. To register you must give a username, email and password. A picture is optional.</p>
 
             <h3>Who receives it</h3>
             <p>Service providers who run the site for us: Render (hosting), Turso (database) and Cloudinary (pictures). Google Fonts and Font Awesome receive your IP address when pages load. Google Gemini writes hints from the word alone. We don't sell your information or use it for direct marketing.</p>
+
+            <p>The site administrator can see your username, email address, join date and streak, to manage accounts and deal with abuse, and may suspend or remove an account.</p>
 
             <h3>Transfers outside South Africa</h3>
             <p>These providers process information outside South Africa, including in {HOSTED_IN}. Their data protection laws may differ from POPIA. We transfer only what is needed to provide the service you ask for, as section 72 of POPIA allows.</p>

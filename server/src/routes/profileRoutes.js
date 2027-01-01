@@ -1,6 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs'
 import { get, run } from '../db.js';
+import { usernameRule, usernameHelp, usernameTaken, deleteAccount } from '../js/accounts.js'
 import { v2 as cloudinary } from 'cloudinary'
 import { day, currentStreak } from '../js/streak.js'
 
@@ -29,6 +30,13 @@ router.put('/', async (req, res) => {
     try{
         const { name, email, pp_url } = req.body
 
+        // older accounts keep their name until they change it
+        const current = await get(`SELECT name FROM users WHERE id = ?`, req.userId)
+        if(name !== current.name){
+            if(!usernameRule.test(name)) return res.status(400).json({ message: usernameHelp })
+            if(await usernameTaken(name, req.userId)) return res.status(409).json({ message: "That username is taken." })
+        }
+
         // Only upload when a new picture was chosen
         const picture = pp_url ? (await cloudinary.uploader.upload(pp_url)).secure_url : null
 
@@ -47,13 +55,7 @@ router.delete('/', async (req, res) => {
     if(!user) return res.sendStatus(401)
     if(!bcrypt.compareSync(String(req.body?.password ?? ''), user.password)) return res.sendStatus(403)
 
-    // the Cloudinary ID is the file name without its extension
-    const picture = user.profile_pic_url?.match(/\/upload\/(?:v\d+\/)?(.+)\.\w+$/)?.[1]
-    if(picture) await cloudinary.uploader.destroy(picture, { invalidate: true })
-
-    await run(`DELETE FROM games WHERE player = ?`, `u:${req.userId}`)
-    await run(`DELETE FROM streaks WHERE user_id = ?`, req.userId)
-    await run(`DELETE FROM users WHERE id = ?`, req.userId)
+    await deleteAccount(req.userId)
     res.json({ message: "Account deleted." })
 })
 

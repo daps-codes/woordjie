@@ -1,16 +1,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap');
 
 :root{
-  --green: #7bb677;
-  --green-deep: #35672f;
-  --mint: #bee9bb;
-  --gold: #dabc45;
-  --gray: #a7acb0;
-  --ink: #1d2b1c;
-  --paper: #f5fbf4;
+  /* South African flag */
+  --green: #007749;
+  --green-deep: #00563a;
+  --gold: #ffb81c;
+  --blue: #001489;
+  --red: #de3831;
+  --mint: #e3f1ea;
+  --gray: #c4c7c5;
+  --ink: #111111;
+  --paper: #fafaf7;
   --white: #fff;
-  --line: #c3d3c0;
+  --line: #cfd6d2;
   --radius: 10px;
+  /* tile results */
+  --hit: var(--gold);
+  --near: var(--blue);
+  --miss: var(--gray);
 }
 
 *{ box-sizing: border-box; margin: 0; padding: 0; }
@@ -210,3 +217,21 @@ details.container summary{ cursor: pointer; font-weight: 600; }
 details.container .form{ margin-top: 1rem; }
 .button.danger{ background: #a32020; color: var(--white); }
 .container.privacy{ text-align: left; }
+
+/* Flag theme */
+body::before{
+  content: ""; position: fixed; z-index: 20; inset: 0 0 auto; height: 6px;
+  background: linear-gradient(90deg, var(--red) 0 30%, var(--white) 30% 33%, var(--green) 33% 67%, var(--white) 67% 70%, var(--blue) 70%);
+}
+#navbar{ padding-top: 1rem; color: var(--white); border-bottom: 4px solid var(--gold); }
+ul > li:nth-child(1){ background: var(--miss); }
+ul > li:nth-child(2){ background: var(--near); color: var(--white); }
+ul > li:nth-child(3){ background: var(--hit); }
+.hit{ background: var(--hit); border-color: var(--hit); }
+.near{ background: var(--near); border-color: var(--near); color: var(--white); }
+.miss{ background: var(--miss); border-color: var(--miss); }
+.brand-mark i{ background: var(--green); }
+.brand-mark i:nth-child(2){ background: var(--gold); }
+.brand-mark i:nth-child(3){ background: var(--red); }
+.admin input{ width: 100%; padding: .6em; border: 2px solid var(--line); border-radius: var(--radius); }
+.admin td button{ margin-right: .25rem; padding: .35em .7em; cursor: pointer; }

@@ -22,7 +22,7 @@ function Register(){
             });
             // the server answers 503 when the email is taken
             if(response.status === 503) return setMessage("That email may already be registered. Try logging in.")
-            if(response.status === 400) return setMessage((await response.json()).message)
+            if(response.status === 400 || response.status === 409) return setMessage((await response.json()).message)
             if(response.status === 429) return setMessage((await response.json()).message)
             if(!response.ok) throw new Error(`Response status: ${response.status}`)
 
@@ -39,8 +39,9 @@ function Register(){
         <div id="auth" className="container">
             <h1>Register</h1>
             <form onSubmit={handleSubmit} id="register" className="form">
-                <label className="field">Name
-                    <input type="text" name="name" autoComplete="name" required />
+                <label className="field">Username
+                    <input type="text" name="name" autoComplete="username" required
+                        pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters, numbers or underscores" />
                 </label>
                 <label className="field">Email address
                     <input type="email" name="email" autoComplete="email" required />

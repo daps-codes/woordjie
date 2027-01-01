@@ -1,4 +1,4 @@
-const labels = { green: 'correct', gold: 'wrong spot', gray: 'not in word' }
+const labels = { hit: 'correct', near: 'wrong spot', miss: 'not in word' }
 
 function Row({ width, letters, scores, flip, className = '' }){
     return (

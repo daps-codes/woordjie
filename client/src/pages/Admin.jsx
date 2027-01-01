@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Accounts from '../components/Accounts.jsx'
 import { server_url } from '../js/config.js'
 
 const percent = (part, whole) => whole ? `${Math.round(100 * part / whole)}%` : '–'
@@ -67,6 +68,8 @@ function Admin(){
 
             <Table title="Words, hardest first" head={['Word', 'Games', 'Win rate']}
                 rows={stats.words.map((w) => [w.word, w.games, `${w.winRate}%`])} />
+
+            <Accounts />
         </main>
     )
 }

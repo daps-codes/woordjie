@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import ShareButton from '../components/ShareButton.jsx';
 import { today } from '../js/streak.js';
 import { server_url } from '../js/config.js';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, Link, Navigate } from 'react-router-dom';
 import { recordGame } from '../js/record.js';
 import { saveResult } from '../js/streak.js';
 import { useAuth } from '../auth/auth.js';
 
-function Result(){
+function ResultView(){
     const location = useLocation();
     const { won, round, wordOfTheDay, day } = location.state;
 
@@ -55,6 +55,11 @@ function Result(){
             <Link className='button' to={token ? "/" : "/bye"}>Continue</Link>
         </div>
     )
+}
+
+// there's nothing to show without a finished game, e.g. from a bookmark
+function Result(){
+    return useLocation().state ? <ResultView /> : <Navigate to="/" replace />
 }
 
 export default Result;

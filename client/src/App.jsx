@@ -34,8 +34,8 @@ function App(){
             </p>
             <ul>
                 <li>Grey: not in the word</li>
-                <li>Yellow: in the word, wrong spot</li>
-                <li>Green: in the word, right spot.</li>
+                <li>Blue: in the word, wrong spot</li>
+                <li>Gold: in the word, right spot</li>
             </ul>
             <p>If you correctly guess the word, all letters will be green and you win.</p>
             <button className="button">

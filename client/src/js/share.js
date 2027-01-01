@@ -1,4 +1,4 @@
-const squares = { 'var(--green)': '🟩', 'var(--gold)': '🟨' }
+const squares = { 'var(--hit)': '🟨', 'var(--near)': '🟦' }
 
 // A spoiler-free summary of the game
 export function shareText({ won, rounds, date }){

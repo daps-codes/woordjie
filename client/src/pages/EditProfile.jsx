@@ -48,6 +48,9 @@ function EditProfile(){
                 body: JSON.stringify(details)
             });
 
+            if(response.status === 400 || response.status === 409){
+                return setStatus({ text: (await response.json()).message, colour: '#a32020' })
+            }
             if(!response.ok){
                 throw new Error(`Response Status: ${response.status}`)
             }
@@ -73,7 +76,7 @@ function EditProfile(){
             </div>
 
             <div className="field">
-                <label htmlFor="name">Name</label>
+                <label htmlFor="name">Username</label>
                 <input type="text" id="name" name="name" placeholder={user.name}></input>
             </div>
 

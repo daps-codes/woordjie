@@ -1,12 +1,13 @@
 import express from 'express'
-import { get, all } from '../db.js'
+import { get, all, run } from '../db.js'
+import { deleteAccount } from '../js/accounts.js'
 import { day } from '../js/streak.js'
 
 const router = express.Router()
 // date_joined is stored as dd/mm/yyyy
 const joined = `substr(date_joined,7,4) || '-' || substr(date_joined,4,2) || '-' || substr(date_joined,1,2)`
 
-// totals only, never individual people
+// game statistics: totals only
 router.get('/stats', async (req, res) => {
     const since = day(-13)
     const [accounts, totals, players, signups, distribution, words] = await Promise.all([
@@ -28,6 +29,32 @@ router.get('/stats', async (req, res) => {
     })
 
     res.json({ accounts: accounts.count, ...totals, daily, distribution, words })
+})
+
+// account management
+router.get('/users', async (req, res) => {
+    const search = `%${String(req.query.search ?? '')}%`
+    res.json(await all(`SELECT u.id, u.name, u.email, u.date_joined AS joined, u.isDeleted AS suspended,
+        u.is_admin AS admin, s.streak FROM users u LEFT JOIN streaks s ON s.user_id = u.id
+        WHERE u.name LIKE ? OR u.email LIKE ? ORDER BY u.id DESC LIMIT 100`, search, search))
+})
+
+// admins can't be changed here, which also stops you locking yourself out
+async function notAdmin(req, res, next){
+    const user = await get(`SELECT is_admin FROM users WHERE id = ?`, req.params.id)
+    if(!user) return res.sendStatus(404)
+    if(user.is_admin) return res.status(403).json({ message: "Admin accounts can't be changed here" })
+    next()
+}
+
+router.put('/users/:id', notAdmin, async (req, res) => {
+    await run(`UPDATE users SET isDeleted = ? WHERE id = ?`, req.body?.suspended ? 1 : 0, req.params.id)
+    res.sendStatus(204)
+})
+
+router.delete('/users/:id', notAdmin, async (req, res) => {
+    await deleteAccount(Number(req.params.id))
+    res.sendStatus(204)
 })
 
 export default router
