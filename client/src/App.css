@@ -275,3 +275,13 @@ ul > li:nth-child(3){ background: var(--hit); }
   .menu a, .menu button{ color: var(--white); min-height: 44px; }
   .menu :focus-visible{ outline-color: var(--gold); }
 }
+
+/* Feedback */
+.feedback summary{ cursor: pointer; font-weight: 600; min-height: 44px; }
+.feedback .form{ margin-top: .75rem; }
+.feedback select, .feedback textarea{
+  width: 100%; padding: .6em; font: inherit; color: var(--ink);
+  background: var(--white); border: 2px solid var(--line); border-radius: var(--radius);
+}
+.feedback-item{ padding: .75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; white-space: pre-wrap; }
+.feedback-item button{ padding: .35em .8em; cursor: pointer; }

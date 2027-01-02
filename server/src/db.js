@@ -35,3 +35,6 @@ await run(`CREATE UNIQUE INDEX IF NOT EXISTS users_name ON users(lower(name))`)
 await run(`ALTER TABLE games ADD COLUMN pattern TEXT`).catch((error) => {
     if(!String(error.message).includes('duplicate column')) throw error
 })
+
+await run(`CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT,
+    user_id INTEGER, category TEXT, rating INTEGER, message TEXT)`)

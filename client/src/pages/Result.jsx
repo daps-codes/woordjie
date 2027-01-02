@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import FeedbackForm from '../components/FeedbackForm.jsx';
 import ShareButton from '../components/ShareButton.jsx';
 import { today } from '../js/streak.js';
 import { server_url } from '../js/config.js';
@@ -52,6 +53,7 @@ function ResultView(){
             </>}
             <ShareButton won={won} rounds={round} date={day} />
             <Link className='button' to={token ? "/" : "/bye"}>Continue</Link>
+            <FeedbackForm />
         </div>
     )
 }

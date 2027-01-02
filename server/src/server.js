@@ -6,7 +6,8 @@ import dataRoutes from './routes/dataRoutes.js'
 import gameRoutes from './routes/gameRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
 import requireAdmin from './middleware/requireAdmin.js'
-import { loginLimit, registerLimit, gameLimit, generalLimit } from './middleware/limits.js'
+import { loginLimit, registerLimit, gameLimit, generalLimit, feedbackLimit } from './middleware/limits.js'
+import feedbackRoutes from './routes/feedbackRoutes.js'
 import authMiddleware from './middleware/authMiddleware.js'
 
 if(!process.env.JWT_SECRET){
@@ -30,6 +31,7 @@ app.use('/auth/login', loginLimit)
 app.use('/auth/register', registerLimit)
 app.use('/auth', authRoutes)
 app.use('/games', gameLimit, gameRoutes)
+app.use('/feedback', feedbackLimit, feedbackRoutes)
 app.use('/admin', authMiddleware, requireAdmin, adminRoutes)
 app.use('/profile', authMiddleware, profileRoutes)
 app.use('/data', authMiddleware, dataRoutes)

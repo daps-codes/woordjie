@@ -57,4 +57,15 @@ router.delete('/users/:id', notAdmin, async (req, res) => {
     res.sendStatus(204)
 })
 
+// beta tester feedback
+router.get('/feedback', async (req, res) => {
+    res.json(await all(`SELECT f.id, f.created, f.category, f.rating, f.message, u.name FROM feedback f
+        LEFT JOIN users u ON u.id = f.user_id ORDER BY f.id DESC LIMIT 200`))
+})
+
+router.delete('/feedback/:id', async (req, res) => {
+    await run(`DELETE FROM feedback WHERE id = ?`, req.params.id)
+    res.sendStatus(204)
+})
+
 export default router

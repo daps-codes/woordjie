@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import FeedbackList from '../components/FeedbackList.jsx'
 import Accounts from '../components/Accounts.jsx'
 import { server_url } from '../js/config.js'
 
@@ -69,6 +70,7 @@ function Admin(){
             <Table title="Words, hardest first" head={['Word', 'Games', 'Win rate']}
                 rows={stats.words.map((w) => [w.word, w.games, `${w.winRate}%`])} />
 
+            <FeedbackList />
             <Accounts />
         </main>
     )
